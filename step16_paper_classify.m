@@ -15,6 +15,10 @@ function step16_paper_classify()
 % used to count each prediction.
 cfg = setup_project(false);
 mwl_log('INIT', 'step16');
+if ~isempty(cfg.siftSubjectSubset)
+    error('step16:smokeSubset', ...
+        'Step16 requires the full subject cohort. Clear MWL_SIFT_SUBJECTS before classification.');
+end
 
 indexFile = fullfile(cfg.resultsDir, sprintf('connectivity_features_index_%s.csv', cfg.siftTag));
 mwl_require_file(indexFile, 'step15_connectivity_features');
