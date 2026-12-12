@@ -5,7 +5,7 @@
 ## Baseline v7
 
 ### تقسیم داده و طبقه‌بندی
-- `mwl_make_folds` هر دو recording هر subject را در یک fold نگه می‌دارد.
+- `mwl_make_folds` هر دو recording هر subject را در یک fold نگه می‌دارد؛ ورودی‌های نامعتبر و تعداد گروه کمتر از foldها را رد می‌کند. Step1 یک regression test برای deterministic بودن split، عدم نشت subject و وجود هر دو کلاس در هر fold دارد.
 - `step5_classify` foldها را برای نسخه‌های A و B مشترک می‌سازد.
 - Z-score در `mwl_train_predict` فقط با آمار train انجام می‌شود.
 - Step5 اکنون برای هر fold/feature-set/model یک seed ثابت و مشترک بین A/B می‌گذارد تا randomness مدل‌ها نیز paired باشد.
@@ -30,10 +30,10 @@
 
 - Step12: sensitivity split.
 - Step13: SIFT order selection، MVAR fit و validation. ساختار validation اکنون با فیلدهای SIFT `PCstats.PC` و `stabilitystats.stability` خوانده می‌شود؛ whiteness pass-rate هم ذخیره می‌شود.
-- Step13 preflight از `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر را log می‌کند.
+- Step13 preflight از `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر را log می‌کند. برای Vieira-Morf، max order با نسبت پارامتر/نمونه قبل از شروع order selection کنترل می‌شود و بازه‌ی underdetermined را fail-fast رد می‌کند.
 - Step14: dDTF در 2–45Hz، ابعاد 14×14×44×37؛ `absvalsq=true` صریح است.
 - Step15: 37 window rows، 770 Statistical+PSD و 980 Connectivity feature.
-- Step16: چهار target، سه split track، inner 7-fold univariate LDA/AUC در outer-train، و window/recording metrics جداگانه.
+- Step16: چهار target، سه split track، inner 7-fold univariate LDA/AUC در outer-train، و window/recording/subject metrics جداگانه. Subject accuracy از صحت recordingهای هر فرد بعد از majority vote محاسبه می‌شود.
 
 ## ریسک‌ها و موارد باز
 1. برای 14 کانال، 128Hz و 6s، نسبت SIFT `M²p/(N×trials)` برای p=1 برابر 0.255 و برای p=20 برابر 5.104 است. روش unconstrained در این شرایط هشدار شدید می‌دهد؛ regularized estimator باید آزمایش شود.
