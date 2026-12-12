@@ -17,6 +17,7 @@ REQUIRED = [
     "utils/mwl_config.m",
     "utils/mwl_features.m",
     "utils/mwl_make_folds.m",
+    "utils/mwl_aggregate_subject_accuracy.m",
     "docs/PROJECT_STATUS.md",
     "docs/PAPER_PROTOCOL_REPRODUCTION.md",
     "docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md",
@@ -69,6 +70,7 @@ for token in [
     "effectiveRank",
     "parameterRatio",
     "step13:unstableModel",
+    "step13:underdeterminedMVAR",
     "mvar_glADMM",
 ]:
     if token not in step13:
@@ -107,6 +109,9 @@ for token in [
     "rank_auc",
     "univariate LDA",
     "aggregate_recordings",
+    "mwl_aggregate_subject_accuracy",
+    "SubjectAccuracyMean",
+    "windowAlignment",
     "RecordingAccuracy",
 ]:
     if token not in step16:
@@ -126,6 +131,14 @@ for token in ["Non-finite values", "Training labels must contain both classes", 
 step11 = read("step11_blinkfree.m")
 if "features_on_kept_segments" not in step11 or "minSegmentSec" not in step11:
     fail("Step11 must compute features within contiguous clean segments")
+if "rng(cfg.seed + 10000*r + 1000*k + 100*s + m" not in step11:
+    fail("Step11 A/B classifier fits must use paired deterministic seeds")
+subject_metrics = read("utils/mwl_aggregate_subject_accuracy.m")
+for token in ["recordCorrect", "subjectAccuracy", "unique(recordId,'stable')"]:
+    if token not in subject_metrics:
+        fail(f"Subject metric helper missing aggregation contract: {token}")
+if "t_subject_metrics" not in read("step1_env_test.m"):
+    fail("Step1 must regression-test subject-level metric aggregation")
 envtest = read("step1_env_test.m")
 if "tr = [1:25 31:55]" not in envtest or "te = [26:30 56:60]" not in envtest:
     fail("classifier environment smoke test must include both classes in train and test")
