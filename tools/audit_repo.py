@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Dependency-free repository contract checks; this does NOT execute MATLAB."""
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+REQUIRED = [
+    "README.md",
+    "run_all.m",
+    "step1_env_test.m",
+    "step13_mvar_fit_validate.m",
+    "step14_dDTF_extract.m",
+    "step15_connectivity_features.m",
+    "step16_paper_classify.m",
+    "utils/mwl_config.m",
+    "utils/mwl_features.m",
+    "utils/mwl_make_folds.m",
+    "docs/PROJECT_STATUS.md",
+    "docs/PAPER_PROTOCOL_REPRODUCTION.md",
+    "docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md",
+    "docs/RUN_GUIDE.md",
+]
+
+def fail(message: str) -> None:
+    print(f"FAIL: {message}")
+    raise SystemExit(1)
+
+def read(path: str) -> str:
+    file = ROOT / path
+    if not file.is_file():
+        fail(f"required file missing: {path}")
+    return file.read_text(encoding="utf-8")
+
+for path in REQUIRED:
+    read(path)
+
+# The 6 s / 4 s sliding-window schedule must produce exactly 37 windows.
+cfg = read("utils/mwl_config.m")
+def numeric(pattern: str, default=None):
+    match = re.search(pattern, cfg)
+    return float(match.group(1)) if match else default
+
+fs = numeric(r"cfg\.fs\s*=\s*(\d+)")
+duration = numeric(r"cfg\.nSamples\s*=\s*(\d+)\s*\*\s*cfg\.fs")
+window = numeric(r"cfg\.siftWindowLengthSec\s*=\s*([\d.]+)")
+step = numeric(r"cfg\.siftWindowStepSec\s*=\s*([\d.]+)")
+channels = len(re.findall(r"'(?:AF3|F7|F3|FC5|T7|P7|O1|O2|P8|T8|FC6|F4|F8|AF4)'", cfg))
+if (fs, duration, window, step, channels) != (128.0, 150.0, 6.0, 4.0, 14):
+    fail(f"unexpected EEG/SIFT config: fs={fs}, duration={duration}, window={window}, step={step}, channels={channels}")
+n_samples = int(fs * duration)
+win_samples = int(fs * window)
+step_samples = int(fs * step)
+n_windows = len(range(0, n_samples - win_samples + 1, step_samples))
+if n_windows != 37:
+    fail(f"expected 37 sliding windows, got {n_windows}")
+
+# SIFT validation fields must match the actual SIFT output structures.
+step13 = read("step13_mvar_fit_validate.m")
+for token in [
+    "est_dispMVARParamCheck",
+    "V.PCstats.PC",
+    "V.stabilitystats.stability",
+    "V.whitestats",
+    "effectiveRank",
+    "parameterRatio",
+]:
+    if token not in step13:
+        fail(f"Step13 missing required diagnostic contract: {token}")
+
+# dDTF output contract and explicit squared-modulus convention.
+step14 = read("step14_dDTF_extract.m")
+for token in [
+    "'absvalsq', true",
+    "EEG.CAT.Conn.(cfg.siftDdtfMethod)",
+    "isreal(dDTF)",
+    "numel(cfg.siftFreqs)",
+    "sourceSiftDatenum",
+]:
+    if token not in step14:
+        fail(f"Step14 missing required dDTF contract: {token}")
+
+# Step15 producer and Step16 consumer must agree on saved feature names.
+step15 = read("step15_connectivity_features.m")
+step16 = read("step16_paper_classify.m")
+for token in ["'Xconn'", "'Xstat'", "'windowMeta'", "'edgeMap'"]:
+    if token not in step15:
+        fail(f"Step15 does not persist {token}")
+for token in ["'Xconn','Xstat','windowMeta','edgeMap'"]:
+    if token not in step16:
+        fail(f"Step16 does not consume the Step15 cache contract: {token}")
+
+# Ensure fold-local 7-fold LDA/AUC and recording aggregation are present.
+for token in [
+    "subject_grouped_7fold",
+    "recording_grouped_7fold",
+    "window_7fold",
+    "select_top_edges",
+    "innerFolds",
+    "rank_auc",
+    "aggregate_recordings",
+    "RecordingAccuracy",
+]:
+    if token not in step16:
+        fail(f"Step16 missing evaluation contract: {token}")
+
+# Catch stale instructions that previously referred to a deleted test or
+# claimed that the current repository had no dDTF implementation.
+markdown = "\n".join(
+    p.read_text(encoding="utf-8")
+    for p in ROOT.rglob("*.md")
+    if ".git" not in p.parts
+)
+if "test_window_segmentation" in markdown:
+    fail("documentation references removed test_window_segmentation.m")
+if "نسخه‌ی فعلی dDTF/SIFT را پیاده‌سازی نکرده است" in markdown:
+    fail("documentation contains stale claim that current dDTF/SIFT code is absent")
+
+print("PASS: repository contract checks")
+print(f"PASS: {n_windows} windows ({window:g}s / {step:g}s), {channels} channels, {fs:g} Hz")
+print("NOTE: static checks only; MATLAB/EEGLAB/SIFT runtime is not tested here.")
