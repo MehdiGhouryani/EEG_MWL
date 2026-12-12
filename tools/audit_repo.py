@@ -65,6 +65,7 @@ for token in [
     "V.whitestats",
     "effectiveRank",
     "parameterRatio",
+    "step13:unstableModel",
 ]:
     if token not in step13:
         fail(f"Step13 missing required diagnostic contract: {token}")
@@ -84,7 +85,7 @@ for token in [
 # Step15 producer and Step16 consumer must agree on saved feature names.
 step15 = read("step15_connectivity_features.m")
 step16 = read("step16_paper_classify.m")
-for token in ["'Xconn'", "'Xstat'", "'windowMeta'", "'edgeMap'"]:
+for token in ["'Xconn'", "'Xstat'", "'windowMeta'", "'edgeMap'", "directionConvention"]:
     if token not in step15:
         fail(f"Step15 does not persist {token}")
 for token in ["'Xconn','Xstat','windowMeta','edgeMap'"]:
@@ -99,6 +100,7 @@ for token in [
     "select_top_edges",
     "innerFolds",
     "rank_auc",
+    "univariate LDA",
     "aggregate_recordings",
     "RecordingAccuracy",
 ]:
