@@ -25,7 +25,7 @@ if numel(unique(y)) ~= 2 || numel(unique(subj)) < cfg.nFold
 end
 u = unique(subj);
 for i = 1:numel(u)
-    if numel(unique(y(subj == u(i))) ~= 2)
+    if numel(unique(y(subj == u(i)))) ~= 2
         error('step12:subjectPair', 'Each subject must have both low and high recordings.');
     end
 end
