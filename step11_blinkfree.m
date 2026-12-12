@@ -105,6 +105,8 @@ for v = 1:2
                     cols = 1:nTot;
                 end
                 for m = 1:nM
+                    % Pair stochastic model fits across A/B on the same split.
+                    rng(cfg.seed + 10000*r + 1000*k + 100*s + m,'twister');
                     pr(te, s, m, r) = mwl_train_predict(cfg.models{m}, ...
                         F(tr, cols), y(tr), F(te, cols));
                 end
