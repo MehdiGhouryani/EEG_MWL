@@ -73,6 +73,7 @@ for token in [
     "step13:underdeterminedMVAR",
     "step13:orderRangeUnderdetermined",
     "step13:subsetRecordings",
+    "step13:recordingMetadata",
     "SMOKE MODE",
     "maxOrderRatio",
     "mvar_glADMM",
