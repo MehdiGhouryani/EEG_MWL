@@ -21,7 +21,7 @@ if needEEGLAB && isempty(which('pop_iclabel'))
                 'eeglab.m not found. Put EEGLAB in %s or add it to the path.', ...
                 cfg.eeglabDir);
         end
-        [~, ix] = min(cellfun(@numel, {hit.folder}));
+        [~, ix] = min(cellfun(@numel, {hit.folder}));   % shallowest eeglab.m
         addpath(hit(ix).folder);
     end
     mwl_quiet(@eeglab, 'nogui');
