@@ -23,3 +23,10 @@ A static scan of the 35-file source package found 17 distinct `mwl_*` helper ref
 - Reproduction of the archived Accuracy numbers.
 
 The local execution environment has neither MATLAB nor Octave installed. Static dependency completeness is not a substitute for MATLAB runtime validation.
+
+
+## Step12 protocol sensitivity (new, not part of v7)
+- Added `step12_protocol_sensitivity.m` to compare recording-level 70/30 holdout, subject-level 70/30 holdout, random recording-level 7-fold, and subject-grouped 7-fold.
+- Targets are gamma+NN (approximate current analogue of the paper's Statistical+PSD/Gamma/NN) and all+SVM (current strongest baseline).
+- Split seeds are reset so A/B use paired splits.
+- This script is intentionally not included in `run_all.m`; it is optional and has not been run in MATLAB.
