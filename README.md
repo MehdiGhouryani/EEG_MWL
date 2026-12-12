@@ -13,6 +13,10 @@
 - ممیزی مقاله: [docs/REFERENCE_PAPER.md](docs/REFERENCE_PAPER.md).
 - ممیزی فنی کد: [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md).
 - برنامه‌ی افزایش Accuracy: [docs/EXPERIMENT_ROADMAP.md](docs/EXPERIMENT_ROADMAP.md).
+- بازسازی پروتکل مقاله: [docs/PAPER_PROTOCOL_REPRODUCTION.md](docs/PAPER_PROTOCOL_REPRODUCTION.md).
+- طرح dDTF/SIFT: [docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md](docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md).
+- ممیزی ایستا: [docs/STATIC_AUDIT.md](docs/STATIC_AUDIT.md).
+- یادداشت‌های ادبیات نسخه v7: [docs/LITERATURE_NOTES_V7.md](docs/LITERATURE_NOTES_V7.md).
 
 **توجه:** فایل‌های کد منتقل شده‌اند، اما اجرای MATLAB در محیط توسعه‌ی فعلی ممکن نیست؛ بنابراین pipeline هنوز در این محیط runtime-validated نیست.
 
