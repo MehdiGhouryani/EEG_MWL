@@ -47,7 +47,7 @@
 - `Xconn`: 980 ویژگی Connectivity (5 باند × 14 × 14).
 - dDTF در هر باند با میانگین فرکانس‌های داخل آن باند تجمیع می‌شود؛ این فرض صریح اجرایی است.
 - قطر ماتریس در cache نگه داشته می‌شود، ولی Step16 هنگام انتخاب اتصال آن را حذف می‌کند.
-- جهت edgeها با RowChannel/ColumnChannel و ترتیب MATLAB column-major ذخیره می‌شود؛ معنای دقیق source/target باید با convention خروجی SIFT و متن مقاله تأیید شود.
+- جهت edgeها با RowChannel/ColumnChannel و ترتیب MATLAB column-major ذخیره می‌شود. در پیاده‌سازی SIFT، ماتریس انتقال DTF(i,j) جهت j→i را دارد؛ بنابراین column channel منبع و row channel مقصد/گیرنده است. این قرارداد در metadata cache نیز ثبت شده و بهتر است با یک VAR مصنوعی known-direction در MATLAB تأیید شود.
 
 ### Step16 — `step16_paper_classify.m`
 - چهار target: Gamma Statistical+PSD/NN؛ Theta Connectivity+Statistical/DT؛ Connectivity Top-150/SVM؛ Connectivity+PSD Top-150/NB.
