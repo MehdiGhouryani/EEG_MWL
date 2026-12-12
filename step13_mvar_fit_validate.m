@@ -37,6 +37,11 @@ else
             cfg.nSubjects * numel(cfg.conds), height(M));
     end
 end
+if any(~ismember(string(M.Condition),string(cfg.conds))) || ...
+        numel(unique(string(M.Subject)+"_"+string(M.Condition))) ~= height(M) || ...
+        numel(unique(M.Subject)) ~= numel(unique(cfg.siftSubjectSubset)) && ~isempty(cfg.siftSubjectSubset)
+    error('step13:recordingMetadata','Preprocessing index contains invalid/duplicate subject-condition rows.');
+end
 if ~isfolder(cfg.siftDir), mkdir(cfg.siftDir); end
 
 n = height(M);
