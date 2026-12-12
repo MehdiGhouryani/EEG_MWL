@@ -105,7 +105,7 @@ The raw CSV also records the preprocessing cache modification timestamp and SIFT
 
 Per-window preprocessing failures are recorded for each candidate order instead of aborting the entire pilot. Output names include the effective pilot configuration to avoid overwriting results from a different setup.
 
-The raw pilot output records training design rows and the dense parameter-to-design-row ratio. For 14 channels and 614 training samples, p=1/2/3 gives approximately 0.320/0.641/0.962 after accounting for the p lag rows. This is a dense parameter ratio and does not represent Group Lasso effective degrees of freedom.
+The raw pilot output records the regression time points after lag loss (`nTrain-p`) and the dense VAR parameter-to-time-sample ratio. For 14 channels and 614 training samples, p=1/2/3 gives approximately 0.320/0.641/0.962. This is a ratio per temporal regression point, not the scalar row count of the full block-diagonal ADMM matrix, and it does not represent Group Lasso effective degrees of freedom.
 
 Convergence rate uses only actual ADMM solver invocations as its denominator; stability rate is conditional on converged fits; score rate is relative to all planned fit attempts.
 
