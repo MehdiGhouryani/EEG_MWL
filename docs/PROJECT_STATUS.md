@@ -46,7 +46,7 @@ STEW: 48 سوژه، 96 recording، 14 کانال، 128 Hz، 19,200 sample در �
 - فایل `ic_profiles_1hz_asr0_eye050.csv` و MATهای مورد نیاز harness در آرشیو فعلی وجود ندارند؛ بنابراین اجرای `harness_summarize_v6` فقط با همین آرشیو ممکن نیست. لاگ step10 و فایل blinkfree موجودند.
 
 ## محدودیت‌های اجرای فعلی
-MATLAB و Octave در محیط توسعه‌ی فعلی نصب نیستند. در نتیجه syntax/runtime test و اجرای end-to-end، از جمله Step12، در این محیط انجام نشده است. این مخزن تا اجرای موفق `step1_env_test` و `run_selftest` روی MATLAB کاربر، «اجراشده و تأییدشده» اعلام نمی‌شود.
+MATLAB و Octave در محیط توسعه‌ی فعلی نصب نیستند. در نتیجه syntax/runtime test و اجرای end-to-end، از جمله Step12، Step13 و تست segmentation، در این محیط انجام نشده است. این مخزن تا اجرای موفق `step1_env_test` و `run_selftest` روی MATLAB کاربر، «اجراشده و تأییدشده» اعلام نمی‌شود.
 
 ## اولویت‌های بعدی
 1. اجرای MATLAB smoke/self-test و اصلاح خطاهای واقعی.
