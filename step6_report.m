@@ -24,6 +24,7 @@ for v = ["A", "B"]
     parts = cell(numel(setOrder), 1);
     for j = 1:numel(setOrder)
         Ts = T(T.Ver == v & T.Set == setOrder(j), :);
+        Ts = Ts(isfinite(Ts.Acc), :);
         Ts = sortrows(Ts, {'Acc', 'F1'}, 'descend');
         Ts = Ts(1:min(3, height(Ts)), :);
         parts{j} = Ts(:, {'Set', 'Model', 'Acc', 'Prec', 'Rec', 'F1'});
