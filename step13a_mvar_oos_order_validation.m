@@ -11,13 +11,21 @@ if numel(cfg.siftSubjectSubset) ~= 2
     error('step13a:pilotOnly', ...
         'This diagnostic is pilot-only. Set MWL_SIFT_SUBJECTS to exactly two subjects, e.g. 1,2.');
 end
+if ~strcmpi(cfg.siftAlgorithm,'Group Lasso (ADMM)')
+    error('step13a:algorithmConfig', ...
+        'Set MWL_SIFT_ALGORITHM to Group Lasso (ADMM) before running this ADMM diagnostic.');
+end
+if ~isequal(cfg.siftMorderRange,[1 3])
+    error('step13a:orderConfig', ...
+        'Set MWL_SIFT_MORDER_MAX to 3; this pilot compares candidate orders 1:3.');
+end
 if ~strcmpi(cfg.siftDetrendMethod,'linear') || ...
         ~any(strcmpi(cfg.siftNormalizeMethods,'time'))
     error('step13a:preprocessConfig', ...
         'OOS validation currently requires SIFT time normalization and linear detrending.');
 end
 
-required = {'mvar_glADMM','admm_gl','hlp_mkVarPredMatrix','blkdiageye','hlp_vec'};
+required = {'admm_gl','hlp_mkVarPredMatrix','blkdiageye','hlp_vec'};
 for k = 1:numel(required)
     if isempty(which(required{k}))
         error('step13a:noSIFT','Required SIFT function not found: %s.',required{k});
@@ -27,6 +35,7 @@ end
 summaryFile = fullfile(cfg.resultsDir,sprintf('preproc_summary_%s.csv',cfg.tag));
 mwl_require_file(summaryFile,'step3_preprocess');
 M = readtable(summaryFile);
+M = mwl_normalize_preproc_summary(M,summaryFile);
 M = M(ismember(M.Subject,cfg.siftSubjectSubset),:);
 expectedRecordings = numel(cfg.siftSubjectSubset)*numel(cfg.conds);
 if height(M) ~= expectedRecordings || ...
@@ -45,7 +54,11 @@ if nAllWindows ~= 37
 end
 nSelectedWindows = 9;
 windowIndices = unique(round(linspace(1,nAllWindows,nSelectedWindows)));
-candidateOrders = 1:3;
+if numel(windowIndices) ~= nSelectedWindows || ...
+        any(diff(windowIndices)*stepSamples < windowSamples)
+    error('step13a:windowSpacing','Selected pilot windows must be unique and non-overlapping.');
+end
+candidateOrders = cfg.siftMorderRange;
 trainFraction = 0.80;
 nTrain = floor(trainFraction*windowSamples);
 nTest = windowSamples-nTrain;
