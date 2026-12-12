@@ -142,6 +142,8 @@ for token in [
     "MaxIterations(row)",
     "designMatrixBlockSize",
     "exactly two subjects",
+    "numel(unique(M.Subject))",
+    "numel(unique(string(M.FileName)))",
     "algorithmConfig",
     "orderConfig",
     "windowSpacing",
