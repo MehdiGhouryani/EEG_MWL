@@ -32,7 +32,7 @@
 - هر recording و هر دو preprocessing version A/B را جداگانه پردازش می‌کند.
 - SIFT CAT preparation، AIC order selection، MVAR fit و validation با residual whiteness، consistency و stability.
 - خروجی cache شامل EEG/MVAR و metadata؛ index شامل subject، condition، version، order، تعداد پنجره و وضعیت است.
-- Step13 از SIFT `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر داده را ثبت می‌کند.
+- Step13 از SIFT `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر داده را ثبت می‌کند. اگر حتی یکی از 37 پنجره ناپایدار باشد، recording رد می‌شود و Step14 اجازه‌ی استخراج dDTF از آن را نمی‌دهد.
 - ساختار validation در metadata شامل نرخ whiteness، consistency و stability به‌صورت summary و آرایه‌های per-window نگهداری می‌شود.
 
 ### Step14 — `step14_dDTF_extract.m`
