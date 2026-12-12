@@ -31,7 +31,7 @@ MATLAB و Octave در محیط توسعه‌ی فعلی نصب نیستند؛ ب
 
 ## گام بعدی
 1. اجرای smoke/self-test روی MATLAB و رفع خطاهای واقعی.
-2. اجرای Step12 و بررسی recording-level در برابر subject-level split.
+2. اجرای تست segmentation و Step13؛ سپس Step12 برای بررسی recording-level در برابر subject-level split.
 3. تثبیت baseline و افزودن تست‌های regression.
 4. پیاده‌سازی Statistical + PSD و سپس dDTF/SIFT مطابق مقاله.
 5. ارزیابی paper-style و subject-independent به‌صورت دو track مجزا.
