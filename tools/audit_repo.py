@@ -85,6 +85,9 @@ for token in [
     "SMOKE MODE",
     "maxOrderRatio",
     "mvar_glADMM",
+    "orderCriterionInterpretation",
+    "dense M^2*p AIC penalty is not adjusted for Group Lasso effective degrees of freedom",
+    "Treat this order selection as exploratory until out-of-sample order",
 ]:
     if token not in step13:
         fail(f"Step13 missing required diagnostic contract: {token}")
