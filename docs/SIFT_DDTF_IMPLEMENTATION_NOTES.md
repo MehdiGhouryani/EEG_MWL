@@ -12,13 +12,13 @@
 - مقاله اعتبار مدل MVAR را با stationarity، residual whiteness، consistency، stability و AIC توصیف می‌کند.
 
 ## SIFT: توابع رسمی و توالی کار
-مستندات رسمی EEGLAB/SIFT:
+مستندات رسمی EEGLAB/SIFT: [Model fitting and validation](https://eeglab.org/plugins/SIFT/Chapter-5.4.-Model-Fitting-and-Validation.html)، [Connectivity estimation](https://eeglab.org/plugins/SIFT/Chapter-5.5.-Connectivity-Estimation.html)، [Function reference](https://eeglab.org/plugins/SIFT/Function-Reference.html).
 - Model order / fitting: `pop_est_selModelOrder`, `pop_est_fitMVAR`.
 - Validation: `pop_est_validateMVAR`.
 - Connectivity: `pop_est_mvarConnectivity`.
 - توابع سطح پایین: `est_selModelOrder`, `est_fitMVAR`, `est_checkMVARWhiteness`, `est_checkMVARConsistency`, `est_checkMVARStability`, `est_MVARConnectivity`.
 
-SIFT می‌تواند از الگوریتم‌های Vieira-Morf یا ARFIT استفاده کند؛ ARFIT به نصب جداگانه نیاز دارد. راهنمای رسمی SIFT یک نمونه‌ی Vieira-Morf و یک فراخوانی فرمانی برای dDTF08 ارائه می‌دهد، اما مقادیر نمونه‌ی 0.4s/0.01s/ModelOrder=15 فقط تنظیمات مثال مستندات SIFT هستند و **نباید به‌عنوان پارامترهای مقاله‌ی NCIM جا زده شوند**.
+SIFT می‌تواند از الگوریتم‌های Vieira-Morf یا ARFIT استفاده کند؛ ARFIT به نصب جداگانه نیاز دارد. مستندات رسمی نمونه‌ی Connectivity را با `dDTF08` (full causal normalization) نشان می‌دهد؛ این نام را تا زمان تأیید دقیق تنظیمات مقاله نباید با dDTF مقاله یکی فرض کرد. راهنمای رسمی SIFT یک نمونه‌ی Vieira-Morf و یک فراخوانی فرمانی برای dDTF08 ارائه می‌دهد، اما مقادیر نمونه‌ی 0.4s/0.01s/ModelOrder=15 فقط تنظیمات مثال مستندات SIFT هستند و **نباید به‌عنوان پارامترهای مقاله‌ی NCIM جا زده شوند**.
 
 ## ابهام‌های مقاله که باید پیش از پیاده‌سازی ثبت شوند
 1. مقاله می‌گوید 70% train / 30% test و نیز 7-fold CV، اما ترتیب/دامنه‌ی اعمال آن‌ها را روشن نمی‌کند.
