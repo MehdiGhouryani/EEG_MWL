@@ -11,7 +11,7 @@ Date: 2026-12-12
 ## Hardening
 - `step3_preprocess` cacheهای ناقص را با `whos('-file',...)`، ابعاد و metadata رد می‌کند.
 - `mwl_features` برای پنجره‌های flat/near-zero مقدار finite تولید می‌کند و Step1 این حالت را تست می‌کند.
-- Step13 ساختار validation SIFT را از `PCstats.PC`, `stabilitystats.stability` و whiteness fields می‌خواند؛ parameter ratio و rank مؤثر را ثبت می‌کند؛ تعداد سوژه‌ها، یکتایی filename و تطبیق label/condition را پیش از fit اعتبارسنجی می‌کند؛ پارامترهای قابل مشاهده‌ی ADMM و محدودیت ثبت lambda خودکار را نیز در metadata ذخیره می‌کند.
+- Step13 ساختار validation SIFT را از `PCstats.PC`, `stabilitystats.stability` و whiteness fields می‌خواند؛ parameter ratio و rank مؤثر را ثبت می‌کند؛ تعداد سوژه‌ها، یکتایی filename و تطبیق label/condition را پیش از fit اعتبارسنجی می‌کند؛ پارامترهای قابل مشاهده‌ی ADMM، محدودیت ثبت lambda خودکار و caveat مربوط به جریمه‌ی dense AIC در Group Lasso را در metadata ذخیره می‌کند.
 - Steps13–15 هویت cache را با subject، condition، filename و version تطبیق می‌دهند؛ Step14 علاوه بر آن dimensions، منبع MVAR و `absvalsq=true` را کنترل می‌کند.
 - Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره، recording و subject جدا هستند و metadata زمان پنجره/ترتیب edge کنترل می‌شود.
 - `mwl_make_folds` ورودی و تعداد گروه‌ها را اعتبارسنجی می‌کند؛ Step1 برای عدم نشت subject و توازن کلاس‌ها regression test دارد.
