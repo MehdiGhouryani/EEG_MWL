@@ -138,7 +138,7 @@ for i = 1:n
                     cfg.nChannels, cfg.nSamples, size(X,1), size(X,2));
             end
 
-            effectiveRank = rank(double(X));
+            effectiveRank = rank(single(X)); % use source-cache precision when estimating numerical rank
             if effectiveRank < cfg.nChannels
                 mwl_log('WARN', ['record=%s version=%s channel data rank=%d/%d; ' ...
                     'CAR/reference may make the 14-channel MVAR system rank-deficient.'], ...
