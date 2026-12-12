@@ -52,8 +52,11 @@ Step16 window-level metrics، recording-level metrics پس از majority vote ر
 ## تفسیر نتایج
 اگر window-random به 93% نزدیک شود اما recording/subject-grouped پایین‌تر باشد، این اختلاف می‌تواند ناشی از هم‌پوشانی پنجره‌ها و وابستگی داده‌های یک subject باشد. نتیجه‌ی window-random نباید به‌عنوان تعمیم به فرد جدید تعبیر شود.
 
+## تشخیص تکمیلی خارج از پروتکل مقاله
+`step13a_mvar_oos_order_validation` یک diagnostic جدید برای Group Lasso ADMM است: پیش‌بینی یک‌گام‌به‌جلو روی بخش زمانی holdout، با preprocessing برازش‌شده فقط روی train. این آزمایش بخشی از روش گزارش‌شده در مقاله نیست و نباید به‌عنوان بازتولید paper protocol معرفی شود. به‌دلیل دو subject و پنجره‌های هم‌پوشان، خروجی pilot صرفاً برای بررسی فنی و مقایسه‌ی اولیه‌ی Orderهای 1–3 است.
+
 ## اولویت بعدی
-1. اجرای Steps13–16 در MATLAB/SIFT و بررسی preflight MVAR، rank مؤثر و diagnostics.
+1. اجرای Step13a در MATLAB/SIFT روی دو subject و بازبینی NRMSE و lambdaهای ثبت‌شده.
 2. مقایسه‌ی estimatorهای MVAR regularized و unconstrained؛ 14 کانال × 6s در SIFT نسبت پارامتر به داده‌ی بالایی دارد.
 3. اجرای outer 70/30 paper-style با inner 7-fold فقط روی train.
 4. اجرای subject-grouped benchmark و گزارش recording-level metrics/uncertainty.
