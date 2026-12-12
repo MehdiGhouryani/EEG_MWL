@@ -119,6 +119,10 @@ if "previousDataset = getenv('MWL_DATASET')" not in selftest or "onCleanup" not 
 step5 = read("step5_classify.m")
 if "rng(cfg.seed + 10000*r + 1000*k + 100*s + m" not in step5:
     fail("Step5 classifier fits must use paired deterministic seeds")
+train_predict = read("utils/mwl_train_predict.m")
+for token in ["Non-finite values", "Training labels must contain both classes", "All training features are constant"]:
+    if token not in train_predict:
+        fail(f"Classifier helper missing input validation: {token}")
 step11 = read("step11_blinkfree.m")
 if "features_on_kept_segments" not in step11 or "minSegmentSec" not in step11:
     fail("Step11 must compute features within contiguous clean segments")
