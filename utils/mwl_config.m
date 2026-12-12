@@ -80,6 +80,21 @@ cfg.siftTag = sprintf('%s_win%g_step%g_p%d-%d_%s_%s_%s_%s_%s_down%d_%s_abs%d_%g-
     cfg.siftAlgorithm, cfg.siftOrderCriterion, cfg.siftTaper, ...
     cfg.siftDetrendMethod, normTag, cfg.siftDowndate, ...
     cfg.siftDdtfMethod, cfg.siftAbsvalsq, min(cfg.siftFreqs), max(cfg.siftFreqs));
+cfg.siftSubjectSubset = [];
+subsetEnv = strtrim(getenv('MWL_SIFT_SUBJECTS'));
+if ~isempty(subsetEnv)
+    requestedSubjects = str2double(strsplit(subsetEnv,','));
+    if isempty(requestedSubjects) || any(~isfinite(requestedSubjects)) || ...
+            any(requestedSubjects ~= round(requestedSubjects)) || ...
+            any(requestedSubjects < 1 | requestedSubjects > cfg.nSubjects) || ...
+            numel(unique(requestedSubjects)) ~= numel(requestedSubjects)
+        error('mwl:config:siftSubjects', ...
+            'MWL_SIFT_SUBJECTS must be a comma-separated list of unique valid subject IDs.');
+    end
+    cfg.siftSubjectSubset = requestedSubjects(:)';
+    subsetTag = strjoin(string(cfg.siftSubjectSubset),'-');
+    cfg.siftTag = sprintf('%s_smoke_s%s',cfg.siftTag,subsetTag);
+end
 cfg.siftDir = fullfile(cfg.resultsDir, ['sift_' cfg.siftTag]);
 
 % classification
