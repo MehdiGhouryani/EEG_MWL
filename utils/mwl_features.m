@@ -29,14 +29,28 @@ function f = band_features(cfg, s, pxx, fr, edge, win)
 v    = var(s);
 ds   = diff(s);
 dds  = diff(ds);
-mob  = sqrt(var(ds) / v);                       % Hjorth mobility
-comp = sqrt(var(dds) / var(ds)) / mob;          % Hjorth complexity
+vSafe = max(v, eps);
+vDiff = var(ds);
+if v <= eps
+    krt = 0;
+    skw = 0;
+else
+    krt = kurtosis(s);
+    skw = skewness(s);
+end
+mob = sqrt(max(vDiff,0) / vSafe);               % Hjorth mobility
+if vDiff <= eps || mob <= eps
+    comp = 0;
+else
+    comp = sqrt(max(var(dds),0) / vDiff) / mob; % Hjorth complexity
+end
 ps   = pwelch(s, win, cfg.welchOvlp, cfg.welchWin, cfg.fs);
-pn   = ps / sum(ps);
-se   = -sum(pn .* log2(pn + eps)) / log2(numel(pn));   % spectral entropy
-de   = 0.5 * log(2 * pi * exp(1) * v);                 % differential entropy
+ps   = max(double(ps),0);
+pn   = ps / max(sum(ps),eps);
+se   = -sum(pn .* log2(pn + eps)) / log2(max(numel(pn),2)); % spectral entropy
+de   = 0.5 * log(2 * pi * exp(1) * vSafe);      % Gaussian differential entropy with variance floor
 sel  = fr >= edge(1) & fr < edge(2);
-bp   = sum(pxx(sel)) * (fr(2) - fr(1));                % band power (PSD)
-% hjAct equals var by definition; kept to match the paper's 11 features
-f = [mean(s), std(s), v, kurtosis(s), skewness(s), v, mob, comp, se, de, bp];
+bp   = sum(pxx(sel)) * (fr(2) - fr(1));         % band power (PSD)
+% hjAct equals variance by definition; retained for the historical 11-feature schema.
+f = [mean(s), std(s), v, krt, skw, v, mob, comp, se, de, bp];
 end
