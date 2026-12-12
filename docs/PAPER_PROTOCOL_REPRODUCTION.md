@@ -33,7 +33,7 @@
 2. **recording_grouped_7fold:** تمام پنجره‌های هر recording در یک fold می‌مانند؛ دو condition یک subject ممکن است در foldهای جدا قرار گیرند.
 3. **subject_grouped_7fold:** هر دو recording و تمام پنجره‌های subject در یک fold قرار می‌گیرند؛ مناسب‌تر برای تعمیم به افراد دیده‌نشده.
 
-Step16 هم window-level metrics و هم recording-level metrics پس از majority vote روی 37 پنجره را ذخیره می‌کند. عنوان subject-grouped به روش split اشاره دارد، نه اینکه پنجره‌ها به‌عنوان مشاهدات مستقل برای CI تلقی شوند.
+Step16 window-level metrics، recording-level metrics پس از majority vote روی 37 پنجره، و subject-level accuracy را ذخیره می‌کند. Subject accuracy میانگین صحت دو recording هر فرد است و برای گزارش پراکندگی بین افراد مناسب‌تر از تلقی 37 پنجره به‌عنوان نمونه‌های مستقل است. عنوان subject-grouped به روش split اشاره دارد.
 
 ## آنچه هنوز پیاده‌سازی نشده
 - outer 70/30 paper-style holdout با 7-fold فقط در training set.
