@@ -163,7 +163,9 @@ for i = 1:n
             [preflightCode,preflightText] = est_dispMVARParamCheck(EEG, ...
                 struct('morder',cfg.siftMorderRange,'winlen',cfg.siftWindowLengthSec, ...
                 'winstep',cfg.siftWindowStepSec,'verb',1),false);
-            if strcmp(preflightCode,'error')
+            if isa(preflightCode,'MException')
+                error('step13:mvarPreflight','SIFT preflight failed: %s',preflightCode.message);
+            elseif strcmp(preflightCode,'error')
                 error('step13:mvarPreflight','SIFT rejected configured MVAR parameters: %s',preflightText);
             elseif strcmp(preflightCode,'warning')
                 mwl_log('WARN','MVAR parameter preflight for %s/%s: %s', ...
@@ -194,7 +196,9 @@ for i = 1:n
             [selectedCode,selectedText] = est_dispMVARParamCheck(EEG, ...
                 struct('morder',modelOrder,'winlen',cfg.siftWindowLengthSec, ...
                 'winstep',cfg.siftWindowStepSec,'verb',1),false);
-            if strcmp(selectedCode,'error')
+            if isa(selectedCode,'MException')
+                error('step13:selectedMVARPreflight','SIFT selected-order preflight failed: %s',selectedCode.message);
+            elseif strcmp(selectedCode,'error')
                 error('step13:selectedMVARPreflight','SIFT rejected selected model order %d: %s', ...
                     modelOrder,selectedText);
             elseif strcmp(selectedCode,'warning')
