@@ -8,6 +8,7 @@
 - `mwl_make_folds` هر دو recording هر subject را در یک fold نگه می‌دارد.
 - `step5_classify` foldها را برای نسخه‌های A و B مشترک می‌سازد.
 - Z-score در `mwl_train_predict` فقط با آمار train انجام می‌شود.
+- Step5 اکنون برای هر fold/feature-set/model یک seed ثابت و مشترک بین A/B می‌گذارد تا randomness مدل‌ها نیز paired باشد.
 - انتخاب Top-150 در Step5 روی train fold انجام می‌شود.
 - انتخاب بهترین ترکیب از بین 49 feature-set/model configuration روی همان CV خوش‌بینی انتخاب مدل دارد؛ برای برآورد نهایی nested CV یا test مستقل لازم است.
 
