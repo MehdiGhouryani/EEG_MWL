@@ -3,51 +3,58 @@
 ## آنچه متن مقاله صریحاً می‌گوید
 1. 48 مرد، STEW، 14 کانال، 128 Hz.
 2. هر condition شامل 150 ثانیه داده است.
-3. دقت‌سنجی طبقه‌بندی با 70% train و 30% test و نیز 7-fold cross-validation توصیف شده است.
-4. برای dDTF هر recording به 37 پنجره‌ی 6 ثانیه‌ای با گام 4 ثانیه تبدیل می‌شود.
-5. برای هر اتصال جهت‌دار و باند، AUC با LDA و 7-fold CV محاسبه و Top-30 انتخاب می‌شود.
-6. جدول‌ها Accuracy/Precision/Recall/F1 را گزارش می‌کنند.
+3. دقت‌سنجی با 70% train و 30% test و نیز 7-fold cross-validation توصیف شده است.
+4. برای dDTF از پنجره‌ی 6s با گام 4s استفاده شده و برای هر recording تعداد 37 ماتریس به دست می‌آید.
+5. برای هر اتصال/باند، AUC با LDA و 7-fold CV محاسبه و Top-30 انتخاب می‌شود.
+6. معیارهای Accuracy/Precision/Recall/F1 گزارش شده‌اند.
 
 ## مواردی که مقاله مشخص نمی‌کند
 - آیا 70/30 قبل از 7-fold است یا بعد از آن؟
-- آیا 7-fold روی train-only اجرا شده یا روی تمام داده؟
+- آیا 7-fold فقط روی train اجرا شده یا روی تمام داده؟
 - آیا split در سطح recording، window یا subject است؟
-- آیا 37 پنجره برای هر recording به‌صورت جداگانه نمونه‌ی classifier هستند یا ابتدا به یک recording-level feature تبدیل می‌شوند؟
-- آیا Top-30 selection درون train fold انجام می‌شود یا با کل داده؟
-- معماری و hyperparameterهای دقیق NN و تنظیمات DT مشخص نیستند.
+- آیا 37 پنجره برای classifier نمونه‌های جدا هستند یا ابتدا به recording-level feature تبدیل می‌شوند؟
+- آیا Top-30 selection درون train fold انجام شده است؟
+- معماری و hyperparameterهای دقیق NN و تنظیمات DT کامل مشخص نیستند.
+- جزئیات estimator/order/taper و variant دقیق dDTF کامل نیستند.
 
-## سه پروتکل جداگانه‌ای که باید آزمایش شوند
+## وضعیت پیاده‌سازی در مخزن
 
-### P1 — 70/30 recording-level holdout
-- Stratified random split روی 96 recording؛ 70% train، 30% test.
-- 7-fold CV فقط داخل train برای انتخاب مدل/تنظیمات.
-- Feature selection فقط روی train fold؛ در پایان روی کل train دوباره fit و یک‌بار روی test ارزیابی شود.
-- این track می‌تواند به متن 70/30 + 7-fold نزدیک باشد، اما subject-independent نیست؛ دو recording یک فرد ممکن است در دو سمت split قرار گیرند.
+### Step16 — چهار target طبقه‌بندی
+- `gamma_stat_psd_NN`: Statistical+PSD / Gamma / NN.
+- `theta_conn_stat_DT`: Connectivity+Statistical / Theta / DT.
+- `conn_top150_SVM`: Top-30 هر یک از پنج باند / SVM.
+- `conn_psd_top150_NB`: Top-30 هر باند + PSD / NB.
 
-### P2 — Window-level paper interpretation
-- 37 پنجره‌ی هر recording به نمونه‌های جدا تبدیل شوند.
-- 70/30 یا 7-fold روی پنجره‌ها اجرا شود، فقط اگر این تفسیر با شکل/جدول‌های مقاله سازگار باشد.
-- پنجره‌های یک recording ممکن است در train و test پخش شوند؛ این کار احتمالاً عملکرد را خوش‌بینانه می‌کند و باید صرفاً به‌عنوان paper-style diagnostic گزارش شود، نه تعمیم به سوژه‌ی جدید.
-- این track نباید جایگزین ارزیابی recording/subject-level شود.
+### انتخاب ویژگی
+برای هر outer training fold، AUC هر edge با یک univariate LDA score در inner 7-fold CV محاسبه می‌شود. Inner folds فقط از outer-train ساخته می‌شوند؛ outer-test در رتبه‌بندی edgeها دخالت ندارد. این پیاده‌سازی به توصیف مقاله نزدیک‌تر است، ولی جزئیات دقیق LDA/واحد نمونه‌گیری مقاله همچنان نیازمند تطبیق است.
 
-### S1 — Subject-independent evaluation
-- تمام پنجره‌ها و هر دو condition هر subject در یک fold بمانند.
-- تمام preprocessingهای داده‌محور، feature selection و tuning فقط روی train subjects fit شوند.
-- گزارش میانگین و SD روی folds/repeats، subject-level CI، balanced accuracy و confusion matrix.
-- این track معیار تعمیم به افراد دیده‌نشده است.
+### سه track ارزیابی
+1. **window_7fold:** پنجره‌های تصادفی؛ پنجره‌های هم‌پوشان یک recording ممکن است بین train/test پخش شوند. فقط diagnostic و تفسیر paper-style احتمالی است.
+2. **recording_grouped_7fold:** تمام پنجره‌های هر recording در یک fold می‌مانند؛ دو condition یک subject ممکن است در foldهای جدا قرار گیرند.
+3. **subject_grouped_7fold:** هر دو recording و تمام پنجره‌های subject در یک fold قرار می‌گیرند؛ مناسب‌تر برای تعمیم به افراد دیده‌نشده.
 
-## قواعد مشترک برای جلوگیری از نشت
-- برچسب test نباید در انتخاب Top-30 اتصال، feature scaling، imputation، انتخاب باند، انتخاب مدل یا تنظیم hyperparameter دخالت کند.
-- AUC/LDA برای رتبه‌بندی اتصال‌ها باید داخل training data هر fold محاسبه شود.
-- اگر مقاله از انتخاب ویژگی global استفاده کرده باشد، نسخه‌ی دقیق آن فقط در یک replication track جداگانه و با هشدار leakage گزارش شود.
-- معیارهای recording-level و window-level در جدول‌های جدا باشند.
-- یک نتیجه‌ی 93% فقط وقتی «بازسازی شد» نامیده شود که split، unit of analysis، feature set و metric دقیقاً کنار عدد ثبت شوند.
+Step16 هم window-level metrics و هم recording-level metrics پس از majority vote روی 37 پنجره را ذخیره می‌کند. عنوان subject-grouped به روش split اشاره دارد، نه اینکه پنجره‌ها به‌عنوان مشاهدات مستقل برای CI تلقی شوند.
 
-## اولویت اجرای پروژه
-1. از feature MATهای baseline فعلی، P1 و S1 را برای gamma Statistical+PSD + NN اجرا کنیم.
-2. معماری NN را به‌عنوان فرض ثبت کنیم؛ مدل فعلی `fitcnet([10 10], relu)` فقط یک baseline است، نه تنظیم مقاله.
-3. سپس پنجره‌های 6s/4s و dDTF را اضافه کنیم و P1/P2/S1 را جداگانه بسنجیم.
-4. در نهایت مسیر Theta Connectivity+Statistical + DT را مستقل بازسازی کنیم.
+## آنچه هنوز پیاده‌سازی نشده
+- outer 70/30 paper-style holdout با 7-fold فقط در training set.
+- nested hyperparameter tuning برای NN/DT/SVM/NB.
+- CI یا bootstrap در سطح subject.
+- تصمیم قطعی درباره‌ی واحد classifier (window vs recording) مطابق مقاله.
+- تأیید runtime در MATLAB/SIFT 1.6.
 
-## نکته‌ی گزارش
-اگر P1/P2 به 93% نزدیک شوند اما S1 پایین‌تر بماند، این اختلاف به معنی خطای کدنویسی به‌تنهایی نیست؛ ممکن است ناشی از تفاوت واحد نمونه‌گیری و وابستگی recording/windowهای یک subject باشد. هر دو نتیجه باید شفاف گزارش شوند.
+## قواعد جلوگیری از نشت
+- Test label نباید در انتخاب Top-30، scaling، imputation، انتخاب باند یا tuning دخالت کند.
+- AUC/LDA باید داخل training set هر outer fold محاسبه شود.
+- اگر مقاله انتخاب ویژگی global انجام داده باشد، آن روش فقط در replication track جدا و با هشدار leakage گزارش شود.
+- window-level، recording-level و subject-grouped نتایج در ستون‌ها/جدول‌های جدا باشند.
+- عدد 93% فقط همراه با split، unit of analysis، feature set، model و metric گزارش شود.
+
+## تفسیر نتایج
+اگر window-random به 93% نزدیک شود اما recording/subject-grouped پایین‌تر باشد، این اختلاف می‌تواند ناشی از هم‌پوشانی پنجره‌ها و وابستگی داده‌های یک subject باشد. نتیجه‌ی window-random نباید به‌عنوان تعمیم به فرد جدید تعبیر شود.
+
+## اولویت بعدی
+1. اجرای Steps13–16 در MATLAB/SIFT و بررسی preflight MVAR، rank مؤثر و diagnostics.
+2. مقایسه‌ی estimatorهای MVAR regularized و unconstrained؛ 14 کانال × 6s در SIFT نسبت پارامتر به داده‌ی بالایی دارد.
+3. اجرای outer 70/30 paper-style با inner 7-fold فقط روی train.
+4. اجرای subject-grouped benchmark و گزارش recording-level metrics/uncertainty.
+5. مقایسه‌ی دو مسیر هدف 93% بدون انتخاب مدل روی test.
