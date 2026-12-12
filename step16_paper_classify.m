@@ -247,6 +247,8 @@ end
 end
 
 function [chosen,edgeIdx,selectedAuc] = select_top_edges(X,y,bandCols,edgeMap,topK)
+% Empirical univariate rank-AUC on training rows only. This is leakage-safe,
+% but is an approximation to the paper's described 7-fold LDA-based AUC scoring.
 valid = find(~edgeMap.IsDiagonal);
 if size(X,2) ~= height(edgeMap)
     error('step16:edgeCount','Connectivity columns and edge map do not match.');
