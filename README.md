@@ -8,7 +8,7 @@
 
 - کد MATLAB نسخه v7 شامل 11 مرحله و توابع مشترک به مخزن منتقل شده است.
 - `run_all.m` مراحل 1 تا 9 را اجرا می‌کند؛ مراحل 10 و 11 تشخیصی‌اند.
-- Step12 جدید، حساسیت نتایج به split recording-level در برابر subject-level را بررسی می‌کند و اختیاری است. کد مراحل 13 تا 16 برای SIFT MVAR fit/validation، dDTF extraction، ویژگی‌های پنجره‌ای و طبقه‌بندی با انتخاب Top-30 درون train fold اضافه شده، اما هنوز در MATLAB اجرا و تأیید نشده است.
+- Step12 تحلیل حساسیت پروتکل ارزیابی است. Steps13–16 نیز برای SIFT MVAR fit/validation، dDTF، ویژگی‌های پنجره‌ای و طبقه‌بندی پیاده‌سازی شده‌اند. این کدها هنوز در MATLAB/SIFT اجرا و runtime-validated نشده‌اند؛ بنابراین هیچ Accuracy جدیدی به آن‌ها نسبت داده نمی‌شود.
 - راهنمای اجرا: [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md).
 - وضعیت مهاجرت: [docs/MIGRATION_STATUS.md](docs/MIGRATION_STATUS.md).
 - ممیزی مقاله: [docs/REFERENCE_PAPER.md](docs/REFERENCE_PAPER.md).
@@ -31,14 +31,15 @@
 
 این اعداد از CSV و logهای آرشیو قبلی‌اند و اجرای مجدد در محیط فعلی محسوب نمی‌شوند. جزئیات در `results/baseline/`.
 
-## شکاف اصلی با مقاله
+## وضعیت بازتولید مقاله
 
-مقاله 93% را گزارش می‌کند و dDTF/Connectivity با انتخاب 30 اتصال برتر در هر باند یکی از اجزای مهم روش آن است. نسخه‌ی فعلی dDTF/SIFT را پیاده‌سازی نکرده است. مسیر بعدی:
-1. تست و تثبیت نسخه v7.
-2. بازسازی Statistical + PSD و مدل NN در Gamma.
-3. پیاده‌سازی dDTF با SIFT و انتخاب Top-30 در هر باند.
-4. nested feature/model selection.
-5. گزارش جداگانه‌ی paper-style و subject-independent؛ بدون نشت اطلاعات.
+- Steps13–14 کد MVAR/dDTF با پنجره‌ی 6s/4s را دارند؛ Step15 ویژگی‌های 37 پنجره را می‌سازد؛ Step16 چهار target مقاله/مقایسه را در سه track ارزیابی می‌کند.
+- انتخاب اتصال در Step16 اکنون با inner 7-fold univariate LDA و AUC روی outer-train انجام می‌شود؛ test fold در انتخاب دخالت ندارد.
+- خروجی Step16 هم معیار window-level و هم majority-vote recording-level دارد. subject-grouped نام split است، نه اینکه 37 پنجره نمونه‌های مستقل باشند.
+- هنوز 70/30 paper-style holdout و hyperparameter tuning کامل پیاده‌سازی نشده‌اند.
+- SIFT parameter-to-sample ratio و rank deficiency ناشی از CAR از ریسک‌های جدی مدل MVAR هستند و باید پیش از تفسیر Accuracy بررسی شوند.
+
+مسیر بعدی: اجرای MATLAB/SIFT، رفع خطاهای واقعی، بررسی MVAR feasibility، بازسازی 70/30، و مقایسه‌ی جداگانه‌ی paper-style و subject-independent.
 
 ## ساختار
 
@@ -51,4 +52,4 @@
 
 ## اجرا
 
-پیش‌نیازها و دستورهای کامل در [RUN_GUIDE.md](docs/RUN_GUIDE.md) هستند. پس از نصب MATLAB، toolboxها، EEGLAB و آماده‌سازی داده، ابتدا `step1_env_test`، سپس `run_selftest`، `smoke_test_v7` را اجرا کنید.
+پیش‌نیازها و دستورهای کامل در [RUN_GUIDE.md](docs/RUN_GUIDE.md) هستند. پس از نصب MATLAB، toolboxها، EEGLAB و آماده‌سازی داده، ابتدا `step1_env_test`، سپس `run_selftest` و `smoke_test_v7` را اجرا کنید. برای مراحل 13–16، SIFT 1.6 نیز لازم است.
