@@ -2,8 +2,9 @@ function run_selftest()
 % End-to-end dry run of steps 2-6 on small synthetic data (12 subjects, 30 s).
 % Checks that the code runs; the synthetic results have no scientific meaning.
 % Outputs go to results_SYNTH\ and data\SYNTH\ (real results are never touched).
+previousDataset = getenv('MWL_DATASET');
 setenv('MWL_DATASET', 'SYNTH');
-restore = onCleanup(@() setenv('MWL_DATASET', ''));
+restore = onCleanup(@() setenv('MWL_DATASET', previousDataset));
 cfg = setup_project(true);
 if ~strcmp(cfg.dataset, 'SYNTH')
     error('selftest:config', 'Synthetic dataset mode is not active. Aborting.');
