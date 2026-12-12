@@ -51,7 +51,7 @@ step14_dDTF_extract
 step15_connectivity_features
 step16_paper_classify
 ```
-Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند. Steps13–16 به SIFT 1.6 نیاز دارند و هنوز در MATLAB runtime تأیید نشده‌اند. Step13 قبل از fit، هشدار نسبت تعداد پارامتر به داده و rank کانال‌ها را ثبت می‌کند. با 14 کانال، CAR می‌تواند rank را به 13 کاهش دهد و پنجره‌ی 6 ثانیه‌ای برای VAR بدون regularization محدودیت جدی دارد. تا بررسی این هشدارها، خروجی dDTF را نتیجه‌ی علمی معتبر فرض نکنید.
+Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند. Steps13–16 به SIFT 1.6 نیاز دارند و هنوز در MATLAB runtime تأیید نشده‌اند. Step13 قبل از fit، هشدار نسبت تعداد پارامتر به داده و rank کانال‌ها را ثبت می‌کند. با 14 کانال، CAR می‌تواند rank را به 13 کاهش دهد و پنجره‌ی 6 ثانیه‌ای برای VAR بدون regularization محدودیت جدی دارد. اگر حتی یکی از 37 پنجره ناپایدار باشد، Step13 آن recording را fail می‌کند و Step14 متوقف می‌شود. تا بررسی هشدارهای parameter ratio و rank، خروجی dDTF را نتیجه‌ی علمی معتبر فرض نکنید.
 
 یا برای Step10 و Step11:
 ```matlab
