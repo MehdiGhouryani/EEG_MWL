@@ -129,6 +129,8 @@ for token in [
     "DualResidual",
     "MeanADMMIterations",
     "MaxADMMIterations",
+    "findgroups( ...\n    valid.Subject",
+    "'VariableNames',{'Subject','ModelOrder'",
     "mwl_mvar_spectral_radius",
     "SpectralRadius",
     "Stable",
