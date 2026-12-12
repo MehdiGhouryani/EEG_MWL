@@ -74,6 +74,8 @@ for token in [
     "step13:orderRangeUnderdetermined",
     "step13:subsetRecordings",
     "step13:recordingMetadata",
+    "expectedSubjectCount",
+    'M.Label ~= double(string(M.Condition) == "hi")',
     "SMOKE MODE",
     "maxOrderRatio",
     "mvar_glADMM",
