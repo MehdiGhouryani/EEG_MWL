@@ -74,6 +74,8 @@ MaxIterations = 1000*ones(nRows,1);
 AbsoluteTolerance = 1e-4*ones(nRows,1);
 RelativeTolerance = 1e-2*ones(nRows,1);
 NonzeroDirectedGroups = nan(nRows,1);
+SpectralRadius = nan(nRows,1);
+Stable = false(nRows,1);
 ADMMIterations = zeros(nRows,1);
 ADMMConverged = false(nRows,1);
 PrimalResidual = nan(nRows,1);
@@ -87,6 +89,7 @@ Status = strings(nRows,1);
 ErrorMessage = strings(nRows,1);
 row = 0;
 nFail = 0;
+nUnstable = 0;
 t0 = tic;
 
 for i = 1:height(M)
@@ -174,6 +177,14 @@ for i = 1:height(M)
                             any(~isfinite(AR(:)))
                         error('SIFT ADMM returned invalid VAR coefficients.');
                     end
+                    SpectralRadius(row) = mwl_mvar_spectral_radius(AR);
+                    Stable(row) = SpectralRadius(row) < 1;
+                    if ~Stable(row)
+                        Status(row) = "unstable";
+                        ErrorMessage(row) = "Companion-matrix spectral radius is >= 1; OOS score skipped.";
+                        nUnstable = nUnstable+1;
+                        continue
+                    end
                     score = mwl_mvar_oos_score(AR,trainData,testData);
                     A3 = reshape(double(AR),cfg.nChannels,cfg.nChannels,p);
                     groupNorm = sqrt(sum(A3.^2,3));
@@ -201,7 +212,7 @@ end
 T = table(Subject,Label,Condition,FileName,Version,WindowIndex,WindowStartSample, ...
     ModelOrder,TrainSamples,TestSamples,Lambda,Rho,Alpha,MaxIterations, ...
     AbsoluteTolerance,RelativeTolerance,NonzeroDirectedGroups, ...
-    ADMMIterations,ADMMConverged,PrimalResidual,PrimalTolerance, ...
+    SpectralRadius,Stable,ADMMIterations,ADMMConverged,PrimalResidual,PrimalTolerance, ...
     DualResidual,DualTolerance,TestNRMSE,BaselineNRMSE, ...
     RelativeImprovement,Status,ErrorMessage);
 subsetToken = strjoin(string(cfg.siftSubjectSubset),'-');
@@ -234,8 +245,9 @@ Summary = table(gOrder,gVersion,gCondition, ...
     'MeanNonzeroDirectedGroups'});
 writetable(Summary,summaryOutFile);
 
-mwl_log('INFO',['Step13a finished fits=%d failed=%d raw=%s summary=%s elapsed=%.1fmin'], ...
-    height(valid),nFail,rawFile,summaryOutFile,toc(t0)/60);
+mwl_log('INFO',['Step13a finished stable_fits=%d unstable=%d failed=%d ' ...
+    'raw=%s summary=%s elapsed=%.1fmin'], ...
+    height(valid),nUnstable,nFail,rawFile,summaryOutFile,toc(t0)/60);
 if nFail > 0
     error('step13a:failedFits','%d ADMM holdout fit(s) failed. See %s.',nFail,rawFile);
 end
