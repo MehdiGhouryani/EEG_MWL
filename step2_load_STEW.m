@@ -1,46 +1,70 @@
 function T = step2_load_STEW()
-% Step 2: check the 96 STEW files (48 subjects x lo/hi) and write metadata.
+% Step 2: check the 96 STEW files (48 subjects x lo/hi) and write the metadata table.
 cfg = setup_project(false);
 mwl_log('INIT', 'step2');
 t0 = tic;
-nFiles = cfg.nSubjects * numel(cfg.conds);
-Subject = zeros(nFiles, 1); Condition = strings(nFiles, 1); Label = zeros(nFiles, 1);
-FileName = strings(nFiles, 1); NRows = zeros(nFiles, 1); NCols = zeros(nFiles, 1);
-NaNCount = zeros(nFiles, 1); Status = strings(nFiles, 1);
+
+nFiles    = cfg.nSubjects * numel(cfg.conds);
+Subject   = zeros(nFiles, 1);
+Condition = strings(nFiles, 1);
+Label     = zeros(nFiles, 1);
+FileName  = strings(nFiles, 1);
+NRows     = zeros(nFiles, 1);
+NCols     = zeros(nFiles, 1);
+NaNCount  = zeros(nFiles, 1);
+Status    = strings(nFiles, 1);
+
 mwl_log('INFO', 'data folder=%s expected files=%d', cfg.dataDir, nFiles);
 r = 0;
 for s = 1:cfg.nSubjects
     for c = 1:numel(cfg.conds)
         r = r + 1;
         fname = sprintf('sub%02d_%s.txt', s, cfg.conds{c});
-        Subject(r) = s; Condition(r) = cfg.conds{c}; Label(r) = c - 1; FileName(r) = fname;
+        Subject(r)   = s;
+        Condition(r) = cfg.conds{c};
+        Label(r)     = c - 1;
+        FileName(r)  = fname;
+
         fpath = fullfile(cfg.dataDir, fname);
         if ~isfile(fpath)
-            Status(r) = "missing"; mwl_log('ERROR', 'file=%s status=missing', fname); continue
+            Status(r) = "missing";
+            mwl_log('ERROR', 'file=%s status=missing', fname);
+            continue
         end
+
         X = readmatrix(fpath);
-        NRows(r) = size(X, 1); NCols(r) = size(X, 2); NaNCount(r) = sum(isnan(X(:)));
+        NRows(r)    = size(X, 1);
+        NCols(r)    = size(X, 2);
+        NaNCount(r) = sum(isnan(X(:)));
+
         if NCols(r) ~= cfg.nChannels || NaNCount(r) > 0
             Status(r) = "bad";
-            mwl_log('ERROR', 'file=%s status=bad rows=%d cols=%d nan=%d', fname, NRows(r), NCols(r), NaNCount(r));
+            mwl_log('ERROR', 'file=%s status=bad rows=%d cols=%d nan=%d', ...
+                fname, NRows(r), NCols(r), NaNCount(r));
         elseif NRows(r) ~= cfg.nSamples
             Status(r) = "warn";
-            mwl_log('WARN', 'file=%s status=warn rows=%d expected=%d', fname, NRows(r), cfg.nSamples);
+            mwl_log('WARN', 'file=%s status=warn rows=%d expected=%d', ...
+                fname, NRows(r), cfg.nSamples);
         else
             Status(r) = "ok";
         end
     end
 end
+
 T = table(Subject, Condition, Label, FileName, NRows, NCols, NaNCount, Status);
 writetable(T, fullfile(cfg.resultsDir, 'metadata_STEW.csv'));
-nOk = sum(Status == "ok"); nWarn = sum(Status == "warn");
+
+nOk      = sum(Status == "ok");
+nWarn    = sum(Status == "warn");
 nProblem = sum(Status == "bad" | Status == "missing");
-mwl_log('INFO', 'summary ok=%d warn=%d bad_or_missing=%d sec=%.1f', nOk, nWarn, nProblem, toc(t0));
+mwl_log('INFO', 'summary ok=%d warn=%d bad_or_missing=%d sec=%.1f', ...
+    nOk, nWarn, nProblem, toc(t0));
 if nProblem > 0
     alt = dir(fullfile(cfg.root, 'data', '**', 'sub01_lo.txt'));
     alt = alt(~strcmp({alt.folder}, cfg.dataDir));
     if ~isempty(alt)
-        mwl_log('ERROR', 'files found elsewhere: %s. Move them to %s or run prepare_data.', alt(1).folder, cfg.dataDir);
+        mwl_log('ERROR', 'files found elsewhere: %s. Move them to %s or run prepare_data.', ...
+            alt(1).folder, cfg.dataDir);
     else
         mwl_log('ERROR', 'no data found. Download the zip, then run prepare_data(zipPath).');
     end
