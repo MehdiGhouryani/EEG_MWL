@@ -108,6 +108,19 @@ flatRow = mwl_features(cfg, zeros(cfg.nChannels, 20 * cfg.fs));
 if numel(flatRow) ~= nExp || any(~isfinite(flatRow))
     error('mwl_features must return finite values for flat/near-zero windows.');
 end
+
+% The final gamma PSD band includes its 45 Hz upper edge, matching Step15 dDTF.
+nSamples = 20*cfg.fs;
+t = (0:nSamples-1)/cfg.fs;
+x45 = sin(2*pi*45*t);
+gammaRow = mwl_features(cfg,repmat(x45,cfg.nChannels,1));
+[pxx,fr] = pwelch(x45,hamming(cfg.welchWin),cfg.welchOvlp,cfg.welchWin,cfg.fs);
+gammaIdx = (numel(cfg.bandNames)-1)*cfg.nChannels*cfg.nFeat + cfg.nFeat;
+expectedGammaPower = sum(pxx(fr>=cfg.bandEdgesHz(end,1) & ...
+    fr<=cfg.bandEdgesHz(end,2))) * (fr(2)-fr(1));
+if abs(gammaRow(gammaIdx)-expectedGammaPower) > 1e-10*max(expectedGammaPower,1)
+    error('Gamma PSD feature must include the 45 Hz upper boundary.');
+end
 end
 
 function t_classifiers(cfg)
