@@ -114,6 +114,7 @@ for token in [
     "mwl_aggregate_subject_accuracy",
     "SubjectAccuracyMean",
     "windowAlignment",
+    "step16:conditions",
     "edgeMapSchema",
     "edgeMapOrder",
     "expectedColumn",
