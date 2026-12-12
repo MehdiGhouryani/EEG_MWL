@@ -60,7 +60,7 @@ if numel(windowIndices) ~= nSelectedWindows || ...
         any(diff(windowIndices)*stepSamples < windowSamples)
     error('step13a:windowSpacing','Selected pilot windows must be unique and non-overlapping.');
 end
-candidateOrders = cfg.siftMorderRange;
+candidateOrders = cfg.siftMorderRange(1):cfg.siftMorderRange(2);
 trainFraction = 0.80;
 nTrain = floor(trainFraction*windowSamples);
 nTest = windowSamples-nTrain;
