@@ -179,6 +179,10 @@ if ~(isfinite(score.testNRMSE) && isfinite(score.baselineNRMSE) && ...
         score.testNRMSE < score.baselineNRMSE && score.nTest == nTest)
     error('One-step-ahead VAR scoring failed its synthetic AR(1) positive control.');
 end
+if abs(mwl_mvar_spectral_radius(A1)-0.65) > 1e-10 || ...
+        mwl_mvar_spectral_radius(1.05*eye(2)) < 1
+    error('VAR companion-matrix stability check failed its stable/unstable controls.');
+end
 end
 
 function t_misc(~)
