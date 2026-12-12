@@ -100,6 +100,10 @@ end
 if numel(mwl_feature_names(cfg)) ~= nExp
     error('mwl_feature_names length mismatch.');
 end
+flatRow = mwl_features(cfg, zeros(cfg.nChannels, 20 * cfg.fs));
+if numel(flatRow) ~= nExp || any(~isfinite(flatRow))
+    error('mwl_features must return finite values for flat/near-zero windows.');
+end
 end
 
 function t_classifiers(cfg)
