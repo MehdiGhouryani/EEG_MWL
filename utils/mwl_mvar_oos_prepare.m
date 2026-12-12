@@ -5,7 +5,8 @@ function [trainData,testData,meta] = mwl_mvar_oos_prepare(trainRaw,testRaw)
 % then applied unchanged to the held-out samples. No taper is used here:
 % this helper is for one-step-ahead prediction, not the final SIFT fit.
 
-if ~isnumeric(trainRaw) || ~isnumeric(testRaw) || ~isreal(trainRaw) || ~isreal(testRaw)
+if ~isnumeric(trainRaw) || ~isnumeric(testRaw) || ~ismatrix(trainRaw) || ...
+        ~ismatrix(testRaw) || ~isreal(trainRaw) || ~isreal(testRaw)
     error('mwl:oos:inputType','Training and test data must be real numeric matrices.');
 end
 if isempty(trainRaw) || isempty(testRaw) || size(trainRaw,1) ~= size(testRaw,1)
@@ -15,6 +16,8 @@ if size(trainRaw,2) < 3 || any(~isfinite(trainRaw(:))) || any(~isfinite(testRaw(
     error('mwl:oos:nonFinite','Training data need at least three samples and all values must be finite.');
 end
 
+trainRaw = double(trainRaw);
+testRaw = double(testRaw);
 nChannels = size(trainRaw,1);
 nTrain = size(trainRaw,2);
 nTest = size(testRaw,2);
