@@ -32,7 +32,7 @@
 - هر recording و هر دو preprocessing version A/B را جداگانه پردازش می‌کند.
 - SIFT CAT preparation، AIC order selection، MVAR fit و validation با residual whiteness، consistency و stability.
 - خروجی cache شامل EEG/MVAR و metadata؛ index شامل subject، condition، version، order، تعداد پنجره و وضعیت است.
-- Step13 از SIFT `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر داده را ثبت می‌کند. برای Vieira-Morf، اگر order منتخب ratio بالاتر از 1 ایجاد کند، fit قبل از اجرا متوقف می‌شود؛ اگر حتی یکی از 37 پنجره ناپایدار باشد، recording رد می‌شود و Step14 اجازه‌ی استخراج dDTF از آن را نمی‌دهد.
+- Step13 از SIFT `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر داده را ثبت می‌کند. برای Vieira-Morf، پیش از order selection نسبت max order بررسی می‌شود؛ اگر از 1 بیشتر باشد، جست‌وجو اصلاً شروع نمی‌شود. با 14 کانال و 768 نمونه، حداکثر order مجاز تحت این شرط 3 است و با `MWL_SIFT_MORDER_MAX` تنظیم می‌شود. ratio برای p=3 هنوز 0.766 است و این صرفاً شرط لازم است، نه تضمین کیفیت. همچنین اگر order منتخب ratio بالاتر از 1 ایجاد کند، fit نهایی متوقف می‌شود؛ اگر حتی یکی از 37 پنجره ناپایدار باشد، recording رد می‌شود و Step14 اجازه‌ی استخراج dDTF از آن را نمی‌دهد.
 - ساختار validation در metadata شامل نرخ whiteness، consistency و stability به‌صورت summary و آرایه‌های per-window نگهداری می‌شود.
 
 ### Step14 — `step14_dDTF_extract.m`
