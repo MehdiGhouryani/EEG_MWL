@@ -15,6 +15,7 @@ REQUIRED = [
     "utils/mwl_mvar_oos_prepare.m",
     "utils/mwl_mvar_oos_score.m",
     "utils/mwl_mvar_spectral_radius.m",
+    "utils/mwl_normalize_preproc_summary.m",
     "step14_dDTF_extract.m",
     "step15_connectivity_features.m",
     "step16_paper_classify.m",
@@ -96,11 +97,26 @@ for token in [
     if token not in step13:
         fail(f"Step13 missing required diagnostic contract: {token}")
 
+# Preprocessing summary producer/consumer schema contract.
+step3 = read("step3_preprocess.m")
+for token in ["Condition = string(M.Condition(okIdx))", "table(Subject, Condition, Label, FileName"]:
+    if token not in step3:
+        fail(f"Step3 preprocessing summary must emit canonical Condition: {token}")
+schema = read("utils/mwl_normalize_preproc_summary.m")
+for token in ["'Cond'", "'Condition'", "ambiguousCondition", "'Subject','Condition','Label','FileName'"]:
+    if token not in schema:
+        fail(f"Preprocessing summary schema normalizer missing: {token}")
+for path in ["step13_mvar_fit_validate.m", "step13a_mvar_oos_order_validation.m"]:
+    if "mwl_normalize_preproc_summary" not in read(path):
+        fail(f"{path} must normalize legacy preprocessing summary schemas")
+if "preproc_summary_schema" not in read("step1_env_test.m"):
+    fail("Step1 must regression-test legacy preprocessing summary schema handling")
+
 # Leakage-safe pilot MVAR order validation contract.
 step13a = read("step13a_mvar_oos_order_validation.m")
 for token in [
     "mvar_glADMM",
-    "candidateOrders = 1:3",
+    "candidateOrders = cfg.siftMorderRange",
     "trainFraction = 0.80",
     "nSelectedWindows = 9",
     "mwl_mvar_oos_prepare",
@@ -121,6 +137,9 @@ for token in [
     "MaxIterations(row)",
     "designMatrixBlockSize",
     "exactly two subjects",
+    "algorithmConfig",
+    "orderConfig",
+    "windowSpacing",
 ]:
     if token not in step13a:
         fail(f"Step13a missing OOS validation contract: {token}")
