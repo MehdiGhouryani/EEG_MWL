@@ -59,12 +59,13 @@ step13_mvar_fit_validate
 step14_dDTF_extract
 step15_connectivity_features
 ```
-این اجرا tag و cache جداگانه‌ی `smoke_s1-2` می‌سازد؛ Step16 عمداً اجرای subset را رد می‌کند. برای اجرای کامل، متغیرهای محیطی را پاک کنید و Steps13–15 را مجدداً روی کل cohort اجرا کنید:
+این اجرا tag و cache جداگانه‌ی `smoke_s1-2` می‌سازد؛ Step16 عمداً اجرای subset را رد می‌کند. برای اجرای کامل با Vieira-Morf، subset را پاک کنید اما max order=3 را نگه دارید؛ بازه‌ی پیش‌فرض 1–20 عمداً پیش از order selection رد می‌شود:
 ```matlab
 setenv('MWL_SIFT_SUBJECTS','')
-setenv('MWL_SIFT_MORDER_MAX','')
+setenv('MWL_SIFT_MORDER_MAX','3')
+setenv('MWL_SIFT_ALGORITHM','') % Vieira-Morf default
 ```
-برای مقایسه‌ی regularized می‌توان پیش از اجرای مراحل SIFT نوشت: `setenv('MWL_SIFT_ALGORITHM','Group Lasso (ADMM)')`؛ این انتخاب cache جدا با tag متفاوت می‌سازد و مسیر بازتولید دقیق مقاله محسوب نمی‌شود. جست‌وجوی ADMM بدون downdate می‌تواند پرهزینه باشد؛ برای smoke test بازه‌ی Order را کوچک نگه دارید. با 14 کانال، CAR می‌تواند rank را به 13 کاهش دهد و پنجره‌ی 6 ثانیه‌ای برای VAR بدون regularization محدودیت جدی دارد. اگر حتی یکی از 37 پنجره ناپایدار باشد، Step13 آن recording را fail می‌کند و Step14 متوقف می‌شود. تا بررسی هشدارهای parameter ratio و rank، خروجی dDTF را نتیجه‌ی علمی معتبر فرض نکنید.
+اگر مسیر regularized را برای کل cohort انتخاب می‌کنید، الگوریتم و max order را صریحاً تعیین کنید و tag/cache آن را مستقل نگه دارید. برای مقایسه‌ی regularized می‌توان پیش از اجرای مراحل SIFT نوشت: `setenv('MWL_SIFT_ALGORITHM','Group Lasso (ADMM)')`؛ این انتخاب cache جدا با tag متفاوت می‌سازد و مسیر بازتولید دقیق مقاله محسوب نمی‌شود. جست‌وجوی ADMM بدون downdate می‌تواند پرهزینه باشد؛ برای smoke test بازه‌ی Order را کوچک نگه دارید. با 14 کانال، CAR می‌تواند rank را به 13 کاهش دهد و پنجره‌ی 6 ثانیه‌ای برای VAR بدون regularization محدودیت جدی دارد. اگر حتی یکی از 37 پنجره ناپایدار باشد، Step13 آن recording را fail می‌کند و Step14 متوقف می‌شود. تا بررسی هشدارهای parameter ratio و rank، خروجی dDTF را نتیجه‌ی علمی معتبر فرض نکنید.
 
 یا برای Step10 و Step11:
 ```matlab
