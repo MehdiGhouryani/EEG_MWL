@@ -5,6 +5,7 @@ results/*
 !results/baseline/
 results/baseline/*
 !results/baseline/*.csv
+!results/baseline/*.txt
 *.mat
 *.set
 *.fdt
