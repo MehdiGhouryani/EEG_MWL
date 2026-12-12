@@ -28,8 +28,11 @@ FA = zeros(n, nTot);
 FB = zeros(n, nTot);
 keepFrac = zeros(n, 1);
 nBlinks  = zeros(n, 1);
+nSegUsed = zeros(n, 1);
+valid    = false(n, 1);
+minSegmentSec = 4; % do not concatenate separated clean segments across removed blink intervals
 
-% ---- blink-free features for A and B (same mask)
+% ---- blink-free features for A and B (same mask; summarize contiguous segments separately)
 for i = 1:n
     fname = char(string(S.FileName(i)));
     D = load(fullfile(cfg.cacheDir, [erase(fname, '.txt') '.mat']), 'dataA', 'dataB');
@@ -38,13 +41,25 @@ for i = 1:n
     [bad, nBlinks(i)] = blink_mask(mean(A(fi, :), 1), cfg.fs);
     keep = ~bad;
     keepFrac(i) = mean(keep);
-    if keepFrac(i) >= minKeep
-        FA(i, :) = mwl_features(cfg, A(:, keep));
-        FB(i, :) = mwl_features(cfg, B(:, keep));
+    if keepFrac(i) < minKeep
+        continue
+    end
+    try
+        [FA(i,:),nSegA] = features_on_kept_segments(cfg,A,keep,minSegmentSec);
+        [FB(i,:),nSegB] = features_on_kept_segments(cfg,B,keep,minSegmentSec);
+        if nSegA ~= nSegB
+            error('A/B feature extraction used different clean segments.');
+        end
+        nSegUsed(i) = nSegA;
+        valid(i) = true;
+    catch ME
+        mwl_log('WARN','blink-free feature extraction failed for %s: %s',fname,ME.message);
     end
 end
 
-valid   = keepFrac >= minKeep;
+maskSummary = table(S.Subject,S.Label,string(S.FileName),nBlinks,keepFrac,nSegUsed,valid, ...
+    'VariableNames',{'Subject','Label','FileName','BlinkCount','KeepFraction','SegmentsUsed','Valid'});
+writetable(maskSummary,fullfile(cfg.resultsDir,sprintf('blinkfree_mask_summary_%s.csv',cfg.tag)));
 subjAll = double(S.Subject);
 u = unique(subjAll);
 subjOK = false(numel(u), 1);
@@ -164,4 +179,35 @@ for k = 1:nPk
     b = min(numel(x), pk(k) + w);
     bad(a:b) = true;
 end
+end
+
+
+function [row,nUsed] = features_on_kept_segments(cfg,X,keep,minSegmentSec)
+% Compute features independently within each contiguous clean segment.
+% Length-weighted averaging avoids artificial joins across deleted blink intervals.
+edges = diff([false, logical(keep(:)'), false]);
+starts = find(edges == 1);
+stops = find(edges == -1) - 1;
+minSamples = max(round(minSegmentSec * cfg.fs), cfg.welchWin);
+row = zeros(1,numel(cfg.bandNames)*cfg.nChannels*cfg.nFeat);
+totalWeight = 0;
+nUsed = 0;
+for j = 1:numel(starts)
+    ix = starts(j):stops(j);
+    if numel(ix) < minSamples
+        continue
+    end
+    f = mwl_features(cfg,X(:,ix));
+    if any(~isfinite(f))
+        continue
+    end
+    w = numel(ix);
+    row = row + w*f;
+    totalWeight = totalWeight + w;
+    nUsed = nUsed + 1;
+end
+if totalWeight == 0
+    error('No contiguous clean segment of at least %.1f seconds remains.',minSegmentSec);
+end
+row = row / totalWeight;
 end
