@@ -3,7 +3,7 @@
 Date: 2026-12-12
 
 ## Repository inventory
-- مخزن در حال حاضر شامل 65 فایل tracked در tree بررسی‌شده است.
+- مخزن در حال حاضر شامل 67 فایل tracked در tree بررسی‌شده است.
 - 35 فایل MATLAB از نسخه v7 مرجع (18 فایل ریشه + 17 helper در `utils/`) حفظ شده‌اند.
 - Steps12–16 و مستندات SIFT/پروتکل بعداً به آن اضافه شده‌اند.
 - `run_all.m` فقط Steps1–9 را اجرا می‌کند؛ Steps10–16 اختیاری/تشخیصی‌اند.
@@ -14,6 +14,10 @@ Date: 2026-12-12
 - Step13 ساختار validation SIFT را از `PCstats.PC`, `stabilitystats.stability` و whiteness fields می‌خواند؛ parameter ratio و rank مؤثر را ثبت می‌کند.
 - Step14 metadata source، dimensions و `absvalsq=true` را کنترل می‌کند.
 - Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره و recording جدا هستند.
+
+## Automated repository checks
+- GitHub Actions workflow در `.github/workflows/static-audit.yml`، `tools/audit_repo.py` را روی push/PR اجرا می‌کند.
+- Static repository contract checks در commit `d80aaa2` موفق شدند. این تست‌ها window count، config، field contracts و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
 
 ## مواردی که هنوز runtime-verified نیستند
 - MATLAB syntax/runtime.
