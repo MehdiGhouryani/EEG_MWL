@@ -21,9 +21,21 @@ end
 sumFile = fullfile(cfg.resultsDir, sprintf('preproc_summary_%s.csv', cfg.tag));
 mwl_require_file(sumFile, 'step3_preprocess');
 M = readtable(sumFile);
-if height(M) ~= cfg.nSubjects * numel(cfg.conds)
-    error('step13:recordings', 'Expected %d recordings, found %d.', ...
-        cfg.nSubjects * numel(cfg.conds), height(M));
+if ~isempty(cfg.siftSubjectSubset)
+    M = M(ismember(M.Subject,cfg.siftSubjectSubset),:);
+    expectedRecordings = numel(cfg.siftSubjectSubset) * numel(cfg.conds);
+    if height(M) ~= expectedRecordings
+        error('step13:subsetRecordings', ...
+            'SIFT smoke subset requested %d subjects; found %d matching recordings, expected %d.', ...
+            numel(cfg.siftSubjectSubset),height(M),expectedRecordings);
+    end
+    mwl_log('WARN','SMOKE MODE: processing only subjects %s; do not use this index for final classification.', ...
+        strjoin(string(cfg.siftSubjectSubset),','));
+else
+    if height(M) ~= cfg.nSubjects * numel(cfg.conds)
+        error('step13:recordings', 'Expected %d recordings, found %d.', ...
+            cfg.nSubjects * numel(cfg.conds), height(M));
+    end
 end
 if ~isfolder(cfg.siftDir), mkdir(cfg.siftDir); end
 
