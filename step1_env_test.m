@@ -19,6 +19,7 @@ tests = { ...
     'classifiers_code',   @t_classifiers; ...
     'subject_metrics',    @t_subject_metrics; ...
     'group_folds',        @t_group_folds; ...
+    'preproc_summary_schema', @t_preproc_summary_schema; ...
     'mvar_oos_helpers',   @t_mvar_oos_helpers; ...
     'misc_functions',     @t_misc ...
     };
@@ -151,6 +152,26 @@ for r = 1:size(folds,2)
         if ~isequal(unique(labels(folds(:,r) == k))',[0 1])
             error('A subject-grouped fold does not contain both classes.');
         end
+    end
+end
+end
+
+function t_preproc_summary_schema(~)
+legacy = table([1;1],["lo";"hi"],[0;1],["sub01_lo.txt";"sub01_hi.txt"], ...
+    'VariableNames',{'Subject','Cond','Label','FileName'});
+M = mwl_normalize_preproc_summary(legacy,'synthetic legacy summary');
+if ~ismember('Condition',M.Properties.VariableNames) || ...
+        ~isequal(string(M.Condition),["lo";"hi"])
+    error('Legacy Cond column was not normalized to Condition.');
+end
+conflicting = legacy;
+conflicting.Condition = ["hi";"lo"];
+try
+    mwl_normalize_preproc_summary(conflicting,'synthetic conflicting summary');
+    error('Expected conflicting Condition columns to be rejected.');
+catch ME
+    if ~strcmp(ME.identifier,'mwl:summary:ambiguousCondition')
+        rethrow(ME);
     end
 end
 end
