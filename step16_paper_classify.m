@@ -231,6 +231,14 @@ for i = 1:height(rows)
             ~all(ismember(edgeFields,S.edgeMap.Properties.VariableNames))
         error('step16:edgeMapSchema','Invalid directed-edge map in %s.',f);
     end
+    [expectedRow,expectedColumn] = ndgrid(1:cfg.nChannels,1:cfg.nChannels);
+    if ~isequal(double(S.edgeMap.RowChannelIndex(:)),expectedRow(:)) || ...
+            ~isequal(double(S.edgeMap.ColumnChannelIndex(:)),expectedColumn(:)) || ...
+            ~isequal(string(S.edgeMap.RowChannel(:)),string(cfg.chanNames(expectedRow(:)))) || ...
+            ~isequal(string(S.edgeMap.ColumnChannel(:)),string(cfg.chanNames(expectedColumn(:)))) || ...
+            ~isequal(logical(S.edgeMap.IsDiagonal(:)),expectedRow(:)==expectedColumn(:))
+        error('step16:edgeMapOrder','Directed-edge map order/names do not match the feature-column order in %s.',f);
+    end
     winSamples = round(cfg.siftWindowLengthSec*cfg.fs);
     stepSamples = round(cfg.siftWindowStepSec*cfg.fs);
     expectedStarts = (0:36)'*stepSamples + 1;
