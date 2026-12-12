@@ -74,6 +74,8 @@ Subject = zeros(nRows,1);
 Label = zeros(nRows,1);
 Condition = strings(nRows,1);
 FileName = strings(nRows,1);
+PreprocCacheDatenum = nan(nRows,1);
+SiftConfigTag = strings(nRows,1);
 Version = strings(nRows,1);
 WindowIndex = zeros(nRows,1);
 WindowStartSample = zeros(nRows,1);
@@ -109,6 +111,10 @@ for i = 1:height(M)
     fname = char(string(M.FileName(i)));
     preFile = fullfile(cfg.cacheDir,[erase(fname,'.txt') '.mat']);
     mwl_require_file(preFile,'step3_preprocess');
+    preprocSource = dir(preFile);
+    if isempty(preprocSource)
+        error('step13a:preprocCache','Preprocessing cache disappeared before read: %s',preFile);
+    end
     D = load(preFile,'dataA','dataB');
     if ~isfield(D,'dataA') || ~isfield(D,'dataB')
         error('step13a:preprocCache','Preprocessing cache for %s lacks dataA/dataB.',fname);
@@ -141,6 +147,8 @@ for i = 1:height(M)
                 Label(row) = M.Label(i);
                 Condition(row) = string(M.Condition(i));
                 FileName(row) = string(fname);
+                PreprocCacheDatenum(row) = preprocSource.datenum;
+                SiftConfigTag(row) = string(cfg.siftTag);
                 Version(row) = string(versionName);
                 WindowIndex(row) = windowIndex;
                 WindowStartSample(row) = startSample;
@@ -222,7 +230,8 @@ for i = 1:height(M)
     end
 end
 
-T = table(Subject,Label,Condition,FileName,Version,WindowIndex,WindowStartSample, ...
+T = table(Subject,Label,Condition,FileName,PreprocCacheDatenum,SiftConfigTag, ...
+    Version,WindowIndex,WindowStartSample, ...
     ModelOrder,TrainSamples,TestSamples,Lambda,Rho,Alpha,MaxIterations, ...
     AbsoluteTolerance,RelativeTolerance,NonzeroDirectedGroups, ...
     SpectralRadius,Stable,ADMMIterations,ADMMConverged,PrimalResidual,PrimalTolerance, ...
