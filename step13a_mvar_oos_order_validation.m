@@ -140,7 +140,12 @@ for i = 1:height(M)
             rawWindow = X(:,startSample:startSample+windowSamples-1);
             trainRaw = rawWindow(:,1:nTrain);
             testRaw = rawWindow(:,nTrain+1:end);
-            [trainData,testData] = mwl_mvar_oos_prepare(trainRaw,testRaw);
+            prepError = "";
+            try
+                [trainData,testData] = mwl_mvar_oos_prepare(trainRaw,testRaw);
+            catch ME
+                prepError = string(ME.message);
+            end
 
             for oi = 1:numel(candidateOrders)
                 p = candidateOrders(oi);
@@ -158,6 +163,14 @@ for i = 1:height(M)
                 TrainSamples(row) = nTrain;
                 TestSamples(row) = nTest;
                 Status(row) = "pending";
+                if strlength(prepError) > 0
+                    Status(row) = "failed";
+                    ErrorMessage(row) = "OOS preprocessing failed: " + prepError;
+                    nFail = nFail+1;
+                    mwl_log('ERROR','record=%s version=%s window=%d order=%d preprocessing: %s', ...
+                        fname,versionName,windowIndex,p,prepError);
+                    continue
+                end
 
                 try
                     lambda = mwl_mvar_admm_lambda(trainData,p,cfg.nChannels);
@@ -240,7 +253,14 @@ T = table(Subject,Label,Condition,FileName,PreprocCacheDatenum,SiftConfigTag, ..
     DualResidual,DualTolerance,TestNRMSE,BaselineNRMSE, ...
     RelativeImprovement,Status,ErrorMessage);
 subsetToken = strjoin(string(cfg.siftSubjectSubset),'-');
-stem = sprintf('mvar_oos_admm_%s_s%s_w%d',cfg.tag,subsetToken,numel(windowIndices));
+algorithmToken = regexprep(char(cfg.siftAlgorithm),'[^A-Za-z0-9_-]','_');
+detrendToken = regexprep(char(cfg.siftDetrendMethod),'[^A-Za-z0-9_-]','_');
+normalizeToken = regexprep(strjoin(cfg.siftNormalizeMethods,'-'),'[^A-Za-z0-9_-]','_');
+pilotConfigToken = sprintf('win%g_step%g_p%d-%d_%s_%s_%s', ...
+    cfg.siftWindowLengthSec,cfg.siftWindowStepSec,cfg.siftMorderRange(1), ...
+    cfg.siftMorderRange(2),algorithmToken,detrendToken,normalizeToken);
+stem = sprintf('mvar_oos_admm_%s_s%s_w%d_%s', ...
+    cfg.tag,subsetToken,numel(windowIndices),pilotConfigToken);
 rawFile = fullfile(cfg.resultsDir,[stem '.csv']);
 summaryOutFile = fullfile(cfg.resultsDir,[stem '_summary.csv']);
 writetable(T,rawFile);
