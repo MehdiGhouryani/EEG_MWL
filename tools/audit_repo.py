@@ -144,6 +144,8 @@ for token in [
     "StableRate",
     "ScoreRate",
     "step13a:noValidFits",
+    "prepError",
+    "pilotConfigToken",
     "mwl_mvar_spectral_radius",
     "SpectralRadius",
     "Stable",
