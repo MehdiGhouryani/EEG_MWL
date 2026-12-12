@@ -3,7 +3,7 @@
 ## پیش‌نیازها
 - MATLAB R2021a یا جدیدتر؛ نسخه‌ی استفاده‌شده در اجرای قبلی R2024b گزارش شده است.
 - Signal Processing Toolbox، Statistics and Machine Learning Toolbox، Wavelet Toolbox.
-- EEGLAB با ICLabel و DIPFIT؛ SIFT 1.6 برای پیاده‌سازی dDTF در فاز بعدی.
+- EEGLAB با ICLabel و DIPFIT؛ SIFT 1.6 برای Steps13–14 و استخراج dDTF.
 - دیتاست STEW از صفحه‌ی رسمی IEEE DataPort: https://ieee-dataport.org/open-access/stew-simultaneous-task-eeg-workload-dataset
 
 ## آماده‌سازی
@@ -20,7 +20,6 @@
 step1_env_test
 run_selftest
 smoke_test_v7
-test_window_segmentation
 ```
 `run_selftest` فقط داده‌ی مصنوعی می‌سازد و نتایج علمی تولید نمی‌کند؛ داده‌های واقعی را در `results/` تغییر نمی‌دهد.
 
@@ -52,7 +51,7 @@ step14_dDTF_extract
 step15_connectivity_features
 step16_paper_classify
 ```
-Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند. مراحل 13 تا 16، برازش/اعتبارسنجی MVAR، استخراج dDTF، ساخت ویژگی‌های پنجره‌ای و طبقه‌بندی با انتخاب Top-30 درون train fold را اجرا می‌کنند؛ هنوز در MATLAB runtime تأیید نشده‌اند.
+Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند. Steps13–16 به SIFT 1.6 نیاز دارند و هنوز در MATLAB runtime تأیید نشده‌اند. Step13 قبل از fit، هشدار نسبت تعداد پارامتر به داده و rank کانال‌ها را ثبت می‌کند. با 14 کانال، CAR می‌تواند rank را به 13 کاهش دهد و پنجره‌ی 6 ثانیه‌ای برای VAR بدون regularization محدودیت جدی دارد. تا بررسی این هشدارها، خروجی dDTF را نتیجه‌ی علمی معتبر فرض نکنید.
 
 یا برای Step10 و Step11:
 ```matlab
@@ -72,12 +71,15 @@ harness_run_v6
 - `results/sift_mvar_index_<siftTag>.csv` و cache مدل‌های SIFT
 - `results/dDTF_index_<siftTag>.csv` و cache ماتریس‌های dDTF
 - `results/connectivity_features_index_<siftTag>.csv` و cache ویژگی‌های پنجره‌ای
-- `results/paper_connectivity_summary_<siftTag>.csv`، نتایج raw و فایل edge selection
+- `results/paper_connectivity_summary_<siftTag>.csv`، نتایج raw و فایل edge selection؛ معیارهای window-level و recording-level جدا هستند
 
 - `results/logs/` و `results/figures/`
 
 ## نکات علمی
-- هر دو recording هر سوژه باید در یک fold قرار گیرند؛ این اصل در نسخه‌ی subject-wise موجود رعایت شده است.
+- در Step16، سه track جدا اجرا می‌شوند: window-random (diagnostic)، recording-grouped و subject-grouped.
+- انتخاب Top-30 در هر outer train fold با inner 7-fold univariate LDA/AUC انجام می‌شود؛ test fold وارد انتخاب ویژگی نمی‌شود.
+- Accuracy پنجره‌ای و Accuracy پس از majority vote در سطح recording جداگانه ذخیره می‌شوند. subject-grouped به روش split اشاره دارد، نه واحد مستقل محاسبه‌ی metric.
+- هر دو recording هر سوژه باید در track subject-grouped در یک fold قرار گیرند؛ این اصل در Step16 رعایت شده است.
 - انتخاب Top-K در Step5 فقط روی train fold انجام می‌شود.
 - Step5 هفت مدل × هفت مجموعه‌ی ویژگی را می‌آزماید؛ بهترین Accuracy انتخاب‌شده از میان چندین پیکربندی، برآورد نهایی unbiased نیست. برای گزارش نهایی از nested CV یا test مستقل استفاده کنید.
 - نتایج paper-style و subject-wise را جداگانه گزارش کنید.
