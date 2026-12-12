@@ -51,4 +51,4 @@
 
 ## اجرا
 
-پیش‌نیازها و دستورهای کامل در [RUN_GUIDE.md](docs/RUN_GUIDE.md) هستند. پس از نصب MATLAB، toolboxها، EEGLAB و آماده‌سازی داده، ابتدا `step1_env_test`، سپس `run_selftest` و `smoke_test_v7` را اجرا کنید.
+پیش‌نیازها و دستورهای کامل در [RUN_GUIDE.md](docs/RUN_GUIDE.md) هستند. پس از نصب MATLAB، toolboxها، EEGLAB و آماده‌سازی داده، ابتدا `step1_env_test`، سپس `run_selftest`، `smoke_test_v7` و `test_window_segmentation` را اجرا کنید.
