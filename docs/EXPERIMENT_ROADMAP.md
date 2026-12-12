@@ -57,3 +57,7 @@
 
 ## اولویت فعلی
 **اولویت 1: بازسازی feature pipeline مقاله و پیاده‌سازی dDTF.** صرفاً تغییر مدل‌ها یا آستانه‌ی ICA بعید است شکاف روش‌شناختی اصلی را ببندد.
+
+
+## سند پروتکل ارزیابی
+ابهام‌های 70/30 + 7-fold و recording-level/window-level/subject-level در [PAPER_PROTOCOL_REPRODUCTION.md](PAPER_PROTOCOL_REPRODUCTION.md) به سه track مستقل تبدیل شده‌اند. هیچ نتیجه‌ای از Track P1/P2 نباید به‌عنوان تعمیم به subject جدید معرفی شود.
