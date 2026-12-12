@@ -11,10 +11,10 @@
 ## وضعیت پیاده‌سازی
 - **نسخه‌ی پایه v7:** Steps1–11 و 17 تابع مشترک در مخزن وجود دارند؛ `run_all.m` فقط Steps1–9 را اجرا می‌کند.
 - **Step12:** تحلیل حساسیت split در سطح recording در برابر subject.
-- **Step13:** SIFT MVAR model-order selection، fit و validation با whiteness/consistency/stability؛ دارای preflight نسبت پارامتر به داده و ثبت rank مؤثر کانال‌ها.
+- **Step13:** SIFT MVAR model-order selection، fit و validation با whiteness/consistency/stability؛ دارای preflight نسبت پارامتر به داده، ثبت rank مؤثر و توقف اجباری Vieira-Morf در صورت ratio بالاتر از 1.
 - **Step14:** استخراج dDTF در 2–45 Hz و ذخیره‌ی 37 ماتریس 14×14 در هر recording/version.
 - **Step15:** ساخت ویژگی‌های 37 پنجره؛ 770 ویژگی Statistical+PSD و 980 ویژگی Connectivity.
-- **Step16:** چهار target طبقه‌بندی؛ انتخاب Top-30 هر باند با inner 7-fold univariate LDA/AUC در outer-train؛ گزارش window-level و recording-level.
+- **Step16:** چهار target طبقه‌بندی؛ انتخاب Top-30 هر باند با inner 7-fold univariate LDA/AUC در outer-train؛ گزارش window-level، recording-level و subject-level accuracy/variability.
 - Steps12–16 خارج از `run_all.m` هستند و باید طبق `docs/RUN_GUIDE.md` جداگانه اجرا شوند.
 
 **وضعیت اجرا:** هیچ‌یک از Steps12–16 در این محیط MATLAB/SIFT runtime-tested نشده‌اند. وجود کد به معنی اجرای موفق، تأیید API یا دستیابی به Accuracy جدید نیست. هیچ Accuracy جدیدی برای این مراحل ادعا نمی‌شود.
@@ -74,6 +74,7 @@ STEW: 48 سوژه، 96 recording، 14 کانال، 128 Hz، 19,200 نمونه د
 
 ## اولویت‌های بعدی
 1. اجرای MATLAB smoke/self-test و اصلاح خطاهای واقعی.
+2. اجرای Step13 و تأیید رفتار guard جدید برای Vieira-Morf؛ order با ratio بالاتر از 1 دیگر fit نمی‌شود.
 2. اجرای SIFT preflight و آزمایش MVAR با rank و parameter-ratio گزارش‌شده؛ مقایسه‌ی estimatorهای regularized در برابر Vieira-Morf.
 3. تأیید ساختارهای validation و شکل/زمان‌بندی خروجی dDTF در SIFT نصب‌شده.
 4. اجرای Steps14–16 و بررسی ابعاد، feature maps، inner LDA AUC و recording aggregation.
