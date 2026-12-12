@@ -116,7 +116,7 @@ if "preproc_summary_schema" not in read("step1_env_test.m"):
 step13a = read("step13a_mvar_oos_order_validation.m")
 for token in [
     "mvar_glADMM",
-    "candidateOrders = cfg.siftMorderRange",
+    "candidateOrders = cfg.siftMorderRange(1):cfg.siftMorderRange(2)",
     "trainFraction = 0.80",
     "nSelectedWindows = 9",
     "mwl_mvar_oos_prepare",
@@ -169,6 +169,12 @@ for token in [
 ]:
     if token not in step13a:
         fail(f"Step13a missing OOS validation contract: {token}")
+# Candidate orders must include every integer in the configured inclusive range.
+if "candidateOrders = cfg.siftMorderRange(1):cfg.siftMorderRange(2)" not in step13a:
+    fail("Step13a must expand the full inclusive MVAR order range")
+if "numel(candidateOrders)" not in step13a:
+    fail("Step13a output row count must scale with all candidate orders")
+
 # Verify the documented dense VAR parameter/time-sample ratios.
 train_samples = int(0.80 * win_samples)
 expected_ratios = [channels**2 * p / (train_samples - p) for p in (1, 2, 3)]
