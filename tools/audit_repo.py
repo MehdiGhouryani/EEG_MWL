@@ -138,7 +138,9 @@ for token in [
     "SolverAttempted",
     "NumSolverAttempts",
     "TrainRegressionTimePoints",
+    "TrainRegressionTimePoints(row) = nTrain-p",
     "TrainParameterToTimeSampleRatio",
+    "cfg.nChannels^2*p/(nTrain-p)",
     "MeanTrainParameterToTimeSampleRatio",
     "NumConverged",
     "NumStable",
@@ -167,6 +169,13 @@ for token in [
 ]:
     if token not in step13a:
         fail(f"Step13a missing OOS validation contract: {token}")
+# Verify the documented dense VAR parameter/time-sample ratios.
+train_samples = int(0.80 * win_samples)
+expected_ratios = [channels**2 * p / (train_samples - p) for p in (1, 2, 3)]
+expected_values = [0.320, 0.641, 0.962]
+if any(abs(actual - expected) > 0.001 for actual, expected in zip(expected_ratios, expected_values)):
+    fail(f"unexpected MVAR pilot train parameter ratios: {expected_ratios}")
+
 prepare = read("utils/mwl_mvar_oos_prepare.m")
 for token in ["trainMean = mean(trainRaw,2)", "trainScale = std(trainRaw,0,2)", "designTrain \\ trainZ'", "testZ"]:
     if token not in prepare:
