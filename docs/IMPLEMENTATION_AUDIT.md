@@ -1,43 +1,45 @@
-# ممیزی فنی اولیه کد v7
+# ممیزی فنی کد EEG_MWL
 
-این یادداشت از خواندن مستقیم فایل‌های MATLAB بسته‌ی v7 تهیه شده است؛ هنوز نتیجه‌ی اجرای MATLAB نیست.
+این سند دو بخش دارد: ممیزی baseline نسخه v7 و وضعیت توسعه‌های بعدی. هیچ‌یک از موارد runtime-validated محسوب نمی‌شوند مگر صریحاً با خروجی اجرای MATLAB پشتیبانی شوند.
 
-## تقسیم داده و طبقه‌بندی
-- `mwl_make_folds` هر دو recording هر سوژه را در یک fold قرار می‌دهد؛ هر تکرار با seed متفاوت و قابل بازتولید ساخته می‌شود.
-- `step5_classify` foldها را برای نسخه‌های A و B مشترک نگه می‌دارد.
-- Z-score در `mwl_train_predict` فقط از میانگین و انحراف معیار train استفاده می‌کند.
-- انتخاب Top-150 با AUC فقط روی train هر fold انجام می‌شود؛ این کار از ورود labelهای test به انتخاب ویژگی جلوگیری می‌کند.
-- با این حال، مدل‌ها در این نسخه عمدتاً با تنظیمات ثابت آموزش داده می‌شوند؛ nested hyperparameter tuning وجود ندارد.
-- انتخاب بهترین ترکیب از بین 49 feature-set/model configuration روی همان CV می‌تواند خوش‌بینی ناشی از انتخاب بهترین نتیجه ایجاد کند. برای ادعای عملکرد نهایی باید nested CV یا test set مستقل استفاده شود.
+## Baseline v7
 
-## ویژگی‌ها
-- خروجی 770 ویژگی برای هر recording است: 5 گروه DWT × 14 کانال × 11 ویژگی.
-- A4/D4/D3/D2/D1 به‌عنوان Delta/Theta/Alpha/Beta/Gamma نام‌گذاری شده‌اند؛ این باندهای موجکی تقریبی‌اند و با مرزهای PSD (2–4، 4–8، 8–13، 13–32، 32–45 Hz) انطباق دقیق ندارند.
-- ویژگی PSD هر باند از طیف کل کانال محاسبه می‌شود، درحالی‌که entropy روی سیگنال بازسازی‌شده‌ی DWT همان سطح محاسبه می‌شود. این دو باید در بازتولید مقاله جداگانه و شفاف مشخص شوند.
-- Hjorth Activity و Variance هر دو در vector هستند؛ چون Activity در تعریف متداول برابر variance است، دو ستون تکراری/کاملاً وابسته وجود دارد.
-- Differential entropy با فرض توزیع Gaussian از variance محاسبه می‌شود؛ این فرض باید در مستندات feature extraction ذکر شود.
+### تقسیم داده و طبقه‌بندی
+- `mwl_make_folds` هر دو recording هر subject را در یک fold نگه می‌دارد.
+- `step5_classify` foldها را برای نسخه‌های A و B مشترک می‌سازد.
+- Z-score در `mwl_train_predict` فقط با آمار train انجام می‌شود.
+- انتخاب Top-150 در Step5 روی train fold انجام می‌شود.
+- انتخاب بهترین ترکیب از بین 49 feature-set/model configuration روی همان CV خوش‌بینی انتخاب مدل دارد؛ برای برآورد نهایی nested CV یا test مستقل لازم است.
 
-## پیش‌پردازش
-- Version A: حذف DC، band-pass 0.5–45 Hz، CAR؛ ASR در config خاموش است.
-- Version B: ICA روی داده‌ی Version A با 13 مؤلفه و ICLabel؛ حذف مؤلفه‌هایی که P(Eye) ≥ 0.5 است.
-- در pipeline فعلی CleanLine، bad-channel interpolation، ASR فعال، و حذف جداگانه‌ی muscle IC وجود ندارد.
-- ICA/ICLabel به‌صورت recording-wise اجرا می‌شود؛ این مرحله از label استفاده نمی‌کند، اما باید هنگام مقایسه با مقاله به‌عنوان preprocessing مستقل ثبت شود.
+### ویژگی‌ها
+- 770 ویژگی/recording: 5 گروه DWT × 14 کانال × 11 ویژگی.
+- A4/D4/D3/D2/D1 تقریب باندهای Delta/Theta/Alpha/Beta/Gamma هستند و دقیقاً با مرزهای PSD یکسان نیستند.
+- PSD از طیف کانال اصلی و entropy از سیگنال بازسازی‌شده‌ی DWT محاسبه می‌شود.
+- Hjorth Activity و Variance هر دو نگه داشته شده‌اند؛ طبق تعریف متداول وابستگی کامل دارند.
+- Differential entropy بر فرض Gaussian متکی است.
+- `mwl_features` اکنون برای پنجره‌های flat/near-zero مقدار finite برمی‌گرداند؛ Step1 یک regression check برای این حالت دارد.
 
-## اولویت اصلاح
-1. تکمیل انتقال و اجرای self-test.
-2. تثبیت baseline روی subject-wise CV.
-3. افزودن pipeline Statistical+PSD مقاله به‌صورت جداگانه از DWT.
-4. پیاده‌سازی dDTF و انتخاب Top-30 در هر باند، فقط داخل train fold.
-5. nested model/feature selection و گزارش CI در سطح subject.
+### پیش‌پردازش
+- A: حذف DC، FIR 0.5–45 Hz، CAR؛ ASR خاموش.
+- B: ICA/ICLabel و حذف مؤلفه‌های Eye با P(Eye) ≥ 0.5.
+- CleanLine، bad-channel interpolation، ASR فعال و muscle-IC removal در pipeline فعلی وجود ندارند.
+- CAR می‌تواند rank مؤثر 14 کانال را به 13 کاهش دهد؛ این نکته برای MVAR مهم است.
 
-## موارد اجرایی که باید پیش از اجرای کامل اصلاح/تست شوند
-- **رفع شد:** اعتبار cache در `step3_preprocess` اکنون وجود `dataA`، `dataB` و `info`، ابعاد ماتریس‌ها، تعداد کانال‌ها و سازگاری `info.samples` را پیش از پذیرش بررسی می‌کند؛ بدون بارگذاری کامل ماتریس‌های بزرگ.
-- در `step2_load_STEW` طول غیرمنتظره‌ی recording فقط `warn` می‌شود و Step 3 آن را برای پردازش قبول می‌کند. برای بازتولید دقیق، طول داده باید یا سخت‌گیرانه کنترل شود یا به‌صورت یک استثنای مستند مدیریت شود.
-- `step5_classify` بیشترین Accuracy را از میان ترکیب‌های متعدد گزارش می‌کند؛ این مقدار برای انتخاب مدل نهایی بدون nested CV برآورد خوش‌بینانه دارد.
-- `run_all.m` تا انتقال Step 6–9 و وابستگی‌هایشان کامل نشود، قابل اجرا نیست.
+## توسعه‌های Steps12–16
 
+- Step12: sensitivity split.
+- Step13: SIFT order selection، MVAR fit و validation. ساختار validation اکنون با فیلدهای SIFT `PCstats.PC` و `stabilitystats.stability` خوانده می‌شود؛ whiteness pass-rate هم ذخیره می‌شود.
+- Step13 preflight از `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر را log می‌کند.
+- Step14: dDTF در 2–45Hz، ابعاد 14×14×44×37؛ `absvalsq=true` صریح است.
+- Step15: 37 window rows، 770 Statistical+PSD و 980 Connectivity feature.
+- Step16: چهار target، سه split track، inner 7-fold univariate LDA/AUC در outer-train، و window/recording metrics جداگانه.
 
-## اصلاحات مهاجرتی انجام‌شده
-- تمام 35 فایل MATLAB نسخه v7 (18 فایل در ریشه + 17 تابع `utils/`) وارد مخزن شده‌اند.
-- `step3_preprocess` برای جلوگیری از پذیرش cache ناقص سخت‌گیرانه‌تر شده است.
-- هنوز هیچ تغییر علمی برای افزایش Accuracy اعمال نشده؛ baseline حفظ شده تا اجرای مجدد و مقایسه معتبر انجام شود.
+## ریسک‌ها و موارد باز
+1. برای 14 کانال، 128Hz و 6s، نسبت SIFT `M²p/(N×trials)` برای p=1 برابر 0.255 و برای p=20 برابر 5.104 است. روش unconstrained در این شرایط هشدار شدید می‌دهد؛ regularized estimator باید آزمایش شود.
+2. CAR ممکن است rank را به 13 کاهش دهد؛ پایداری و تفسیر 14-channel MVAR باید runtime بررسی شود.
+3. Algorithm، taper، normalization، order range، `absvalsq=true` و میانگین فرکانسی هر باند فرض‌های اجرایی‌اند و همه‌ی آن‌ها در مقاله مشخص نشده‌اند.
+4. Step16 هنوز outer 70/30 paper-style و nested hyperparameter tuning ندارد.
+5. MATLAB/SIFT runtime tests و تولید Accuracy جدید هنوز انجام نشده‌اند.
+
+## وضعیت اجرای واقعی
+MATLAB و Octave در محیط توسعه‌ی فعلی موجود نیستند؛ بنابراین تست syntax/runtime، EEGLAB/SIFT integration و Accuracy جدید تأیید نشده‌اند. baseline آرشیوی فقط مرجع مقایسه است، نه اجرای تازه.
