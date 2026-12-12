@@ -252,7 +252,10 @@ if size(X,2) ~= height(edgeMap)
     error('step16:edgeCount','Connectivity columns and edge map do not match.');
 end
 X = X(:,valid);
-R = tiedrank(X);
+R = zeros(size(X));
+for j = 1:size(X,2)
+    R(:,j) = tiedrank(X(:,j));
+end
 n1 = sum(y == 1);
 n0 = sum(y == 0);
 if n1 == 0 || n0 == 0
