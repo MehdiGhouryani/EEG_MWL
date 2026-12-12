@@ -1,5 +1,5 @@
 function step1_env_test()
-% Step 1: check MATLAB, toolboxes, EEGLAB and pipeline functions.
+% Step 1: check MATLAB, toolboxes, EEGLAB and every function the pipeline uses.
 cfg = setup_project(true);
 mwl_log('INIT', 'step1');
 t0 = tic;
@@ -9,14 +9,17 @@ try
 catch
     mwl_log('WARN', 'eeglab version not available');
 end
+
 tests = { ...
-    'matlab_release', @t_release; ...
-    'toolboxes', @t_toolboxes; ...
+    'matlab_release',     @t_release; ...
+    'toolboxes',          @t_toolboxes; ...
     'eeglab_ica_iclabel', @t_eeglab_sample; ...
-    'preprocess_code', @t_preprocess; ...
-    'features_code', @t_features; ...
-    'classifiers_code', @t_classifiers; ...
-    'misc_functions', @t_misc};
+    'preprocess_code',    @t_preprocess; ...
+    'features_code',      @t_features; ...
+    'classifiers_code',   @t_classifiers; ...
+    'misc_functions',     @t_misc ...
+    };
+
 nFail = 0;
 for i = 1:size(tests, 1)
     t1 = tic;
@@ -29,9 +32,11 @@ for i = 1:size(tests, 1)
             mwl_err_where(ME), ME.message);
     end
 end
+
 nData = numel(dir(fullfile(cfg.dataDir, 'sub*_*.txt')));
 mwl_log('INFO', 'data files in %s: %d (expected %d); use prepare_data(zipPath) if 0', ...
     cfg.dataDir, nData, cfg.nSubjects * numel(cfg.conds));
+
 if nFail == 0
     mwl_log('INFO', 'ENV TEST PASSED (%d tests, %.1f s)', size(tests, 1), toc(t0));
 else
@@ -45,14 +50,19 @@ if verLessThan('matlab', '9.10')
     error('MATLAB R2021a or newer is required (found %s).', version);
 end
 end
+
 function t_toolboxes(~)
-need = {'Signal Processing Toolbox', 'Statistics and Machine Learning Toolbox', 'Wavelet Toolbox'};
-v = ver;
+need = {'Signal Processing Toolbox', 'Statistics and Machine Learning Toolbox', ...
+        'Wavelet Toolbox'};
+v    = ver;
 miss = need(~ismember(need, {v.Name}));
-if ~isempty(miss), error('Missing toolbox(es): %s', strjoin(miss, ', ')); end
+if ~isempty(miss)
+    error('Missing toolbox(es): %s', strjoin(miss, ', '));
 end
+end
+
 function t_eeglab_sample(~)
-p = fullfile(fileparts(which('eeglab')), 'sample_data');
+p   = fullfile(fileparts(which('eeglab')), 'sample_data');
 EEG = mwl_quiet(@pop_loadset, 'filename', 'eeglab_data.set', 'filepath', p);
 EEG = mwl_quiet(@pop_select, EEG, 'point', [1 6000]);
 EEG = mwl_quiet(@pop_runica, EEG, 'icatype', 'runica', 'pca', 10);
@@ -61,39 +71,53 @@ if numel(EEG.etc.ic_classification.ICLabel.classes) ~= 7
     error('ICLabel returned an unexpected class list.');
 end
 end
+
 function t_preprocess(cfg)
 rng(1);
 X = (randn(60 * cfg.fs, cfg.nChannels) .^ 3) * randn(cfg.nChannels);
-tB = tic;
+tB  = tic;
 out = mwl_preprocess(cfg, X, 'synthetic');
 sec = toc(tB);
 estMin = sec * (cfg.nSamples / (60 * cfg.fs)) * cfg.nSubjects * numel(cfg.conds) / 60;
-mwl_log('INFO', 'benchmark preprocess=%.1fs per 60s of data; step3 estimate=%.0f min', sec, estMin);
+mwl_log('INFO', 'benchmark preprocess=%.1fs per 60s of data; step3 estimate=%.0f min', ...
+    sec, estMin);
 if ~isequal(size(out.A), [cfg.nChannels, 60 * cfg.fs]) && ~cfg.useASR
     error('Unexpected output size from mwl_preprocess.');
 end
-if ~isequal(size(out.A), size(out.B)), error('Versions A and B have different sizes.'); end
+if ~isequal(size(out.A), size(out.B))
+    error('Versions A and B have different sizes.');
 end
+end
+
 function t_features(cfg)
 rng(1);
 row = mwl_features(cfg, randn(cfg.nChannels, 20 * cfg.fs));
 nExp = numel(cfg.bandNames) * cfg.nChannels * cfg.nFeat;
 if numel(row) ~= nExp || any(~isfinite(row))
-    error('mwl_features returned %d values (expected %d) or non-finite values.', numel(row), nExp);
+    error('mwl_features returned %d values (expected %d) or non-finite values.', ...
+        numel(row), nExp);
 end
-if numel(mwl_feature_names(cfg)) ~= nExp, error('mwl_feature_names length mismatch.'); end
+if numel(mwl_feature_names(cfg)) ~= nExp
+    error('mwl_feature_names length mismatch.');
 end
+end
+
 function t_classifiers(cfg)
 rng(1);
-y = [zeros(30, 1); ones(30, 1)];
-X = randn(60, 8) + y * 0.5;
+y  = [zeros(30, 1); ones(30, 1)];
+X  = randn(60, 8) + y * 0.5;
 for m = 1:numel(cfg.models)
     yh = mwl_train_predict(cfg.models{m}, X(1:50, :), y(1:50), X(51:60, :));
-    if any(isnan(yh)), error('Model %s failed on a toy dataset.', cfg.models{m}); end
+    if any(isnan(yh))
+        error('Model %s failed on a toy dataset.', cfg.models{m});
+    end
 end
 end
+
 function t_misc(~)
-R = tiedrank(randn(20, 1)); %#ok<NASGU>
-p = signrank(randn(10, 1) + 1, randn(10, 1)); %#ok<NASGU>
-if ~exist('exportgraphics', 'file'), error('exportgraphics not found (MATLAB R2020a or newer is required).'); end
+R = tiedrank(randn(20, 1));                 %#ok<NASGU>
+p = signrank(randn(10, 1) + 1, randn(10, 1));   %#ok<NASGU>
+if ~exist('exportgraphics', 'file')
+    error('exportgraphics not found (MATLAB R2020a or newer is required).');
+end
 end
