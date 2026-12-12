@@ -174,8 +174,10 @@ score = read("utils/mwl_mvar_oos_score.m")
 for token in ["one-step-ahead", "coefficientBlock", "testNRMSE", "baselineNRMSE"]:
     if token not in score:
         fail(f"OOS score helper missing prediction contract: {token}")
-if "mvar_oos_helpers" not in read("step1_env_test.m") or "OOS preprocessing used held-out samples" not in read("step1_env_test.m"):
-    fail("Step1 must test OOS preprocessing leakage and synthetic AR prediction.")
+mvar_test = read("step1_env_test.m")
+for token in ["mvar_oos_helpers", "OOS preprocessing used held-out samples", "A1multi", "A2multi", "AR2"]:
+    if token not in mvar_test:
+        fail(f"Step1 MVAR regression controls missing: {token}")
 
 # dDTF output contract and explicit squared-modulus convention.
 step14 = read("step14_dDTF_extract.m")
