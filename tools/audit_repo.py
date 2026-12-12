@@ -76,10 +76,6 @@ for token in [
     "step13:recordingMetadata",
     "expectedSubjectCount",
     "C.mwlSiftInfo.fileName",
-    "C.mwlDdtfInfo.fileName",
-    "S.mwlSiftInfo.fileName",
-    "C.mwlConnectivityInfo.condition",
-    "D.mwlDdtfInfo.condition",
     'M.Label ~= double(string(M.Condition) == "hi")',
     "SMOKE MODE",
     "maxOrderRatio",
@@ -96,6 +92,10 @@ for token in [
     "isreal(dDTF)",
     "numel(cfg.siftFreqs)",
     "sourceSiftDatenum",
+    "C.mwlDdtfInfo.fileName",
+    "C.mwlDdtfInfo.condition",
+    "S.mwlSiftInfo.fileName",
+    "S.mwlSiftInfo.condition",
 ]:
     if token not in step14:
         fail(f"Step14 missing required dDTF contract: {token}")
@@ -103,7 +103,7 @@ for token in [
 # Step15 producer and Step16 consumer must agree on saved feature names.
 step15 = read("step15_connectivity_features.m")
 step16 = read("step16_paper_classify.m")
-for token in ["'Xconn'", "'Xstat'", "'windowMeta'", "'edgeMap'", "directionConvention", "mwlDdtfInfo", "mwlConnectivityInfo.subject", "mwlConnectivityInfo.label"]:
+for token in ["'Xconn'", "'Xstat'", "'windowMeta'", "'edgeMap'", "directionConvention", "mwlDdtfInfo", "mwlConnectivityInfo.subject", "mwlConnectivityInfo.label", "C.mwlConnectivityInfo.condition", "D.mwlDdtfInfo.condition"]:
     if token not in step15:
         fail(f"Step15 does not persist {token}")
 for token in ["'Xconn','Xstat','windowMeta','edgeMap'"]:
