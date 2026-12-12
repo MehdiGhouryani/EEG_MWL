@@ -3,7 +3,16 @@ function yhat = mwl_train_predict(name, Xtr, ytr, Xte)
 % Returns NaN predictions if fitting fails.
 yhat = nan(size(Xte, 1), 1);
 try
+    if any(~isfinite(Xtr(:))) || any(~isfinite(Xte(:)))
+        error('Non-finite values found in train/test features.');
+    end
+    if numel(unique(ytr)) ~= 2
+        error('Training labels must contain both classes.');
+    end
     keep = std(Xtr, 0, 1) > 1e-10;               % drop constant columns
+    if ~any(keep)
+        error('All training features are constant; no model can be fitted.');
+    end
     mu   = mean(Xtr(:, keep), 1);
     sd   = std(Xtr(:, keep), 0, 1);
     Xtr  = (Xtr(:, keep) - mu) ./ sd;
