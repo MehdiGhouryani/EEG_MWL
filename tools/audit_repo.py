@@ -116,6 +116,12 @@ for token in [
 selftest = read("run_selftest.m")
 if "previousDataset = getenv('MWL_DATASET')" not in selftest or "onCleanup" not in selftest:
     fail("run_selftest must restore the caller's MWL_DATASET value")
+step5 = read("step5_classify.m")
+if "rng(cfg.seed + 10000*r + 1000*k + 100*s + m" not in step5:
+    fail("Step5 classifier fits must use paired deterministic seeds")
+step11 = read("step11_blinkfree.m")
+if "features_on_kept_segments" not in step11 or "minSegmentSec" not in step11:
+    fail("Step11 must compute features within contiguous clean segments")
 envtest = read("step1_env_test.m")
 if "tr = [1:25 31:55]" not in envtest or "te = [26:30 56:60]" not in envtest:
     fail("classifier environment smoke test must include both classes in train and test")
