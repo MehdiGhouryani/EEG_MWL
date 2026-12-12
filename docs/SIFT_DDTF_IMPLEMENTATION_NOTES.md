@@ -13,12 +13,13 @@
 
 ## SIFT: توابع رسمی و توالی کار
 مستندات رسمی EEGLAB/SIFT: [Model fitting and validation](https://eeglab.org/plugins/SIFT/Chapter-5.4.-Model-Fitting-and-Validation.html)، [Connectivity estimation](https://eeglab.org/plugins/SIFT/Chapter-5.5.-Connectivity-Estimation.html)، [Function reference](https://eeglab.org/plugins/SIFT/Function-Reference.html).
+
 - Model order / fitting: `pop_est_selModelOrder`, `pop_est_fitMVAR`.
 - Validation: `pop_est_validateMVAR`.
 - Connectivity: `pop_est_mvarConnectivity`.
 - توابع سطح پایین: `est_selModelOrder`, `est_fitMVAR`, `est_checkMVARWhiteness`, `est_checkMVARConsistency`, `est_checkMVARStability`, `est_MVARConnectivity`.
 
-SIFT می‌تواند از الگوریتم‌های Vieira-Morf یا ARFIT استفاده کند؛ ARFIT به نصب جداگانه نیاز دارد. مستندات رسمی نمونه‌ی Connectivity را با `dDTF08` (full causal normalization) نشان می‌دهد؛ این نام را تا زمان تأیید دقیق تنظیمات مقاله نباید با dDTF مقاله یکی فرض کرد. راهنمای رسمی SIFT یک نمونه‌ی Vieira-Morf و یک فراخوانی فرمانی برای dDTF08 ارائه می‌دهد، اما مقادیر نمونه‌ی 0.4s/0.01s/ModelOrder=15 فقط تنظیمات مثال مستندات SIFT هستند و **نباید به‌عنوان پارامترهای مقاله‌ی NCIM جا زده شوند**.
+SIFT می‌تواند از الگوریتم‌های Vieira-Morf یا ARFIT استفاده کند؛ ARFIT به نصب جداگانه نیاز دارد. مستندات رسمی نمونه‌ی Connectivity را با `dDTF08` (full causal normalization) نشان می‌دهد؛ این نام را تا زمان تأیید دقیق تنظیمات مقاله نباید با dDTF مقاله یکی فرض کرد. مقادیر نمونه‌ی 0.4s/0.01s/ModelOrder=15 در مستندات SIFT فقط تنظیمات مثال‌اند و **نباید به‌عنوان پارامترهای مقاله‌ی NCIM جا زده شوند**.
 
 ## ابهام‌های مقاله که باید پیش از پیاده‌سازی ثبت شوند
 1. مقاله می‌گوید 70% train / 30% test و نیز 7-fold CV، اما ترتیب/دامنه‌ی اعمال آن‌ها را روشن نمی‌کند.
@@ -29,12 +30,18 @@ SIFT می‌تواند از الگوریتم‌های Vieira-Morf یا ARFIT ا�
 
 هر تصمیم در این موارد باید در Track P به‌عنوان فرض بازتولید ثبت شود، نه اینکه به مقاله نسبت داده شود.
 
-## پیاده‌سازی پیشنهادی در مخزن
-1. `step12_connectivity_windows.m`: ساخت پنجره‌های بیرونی 6s/4s و حفظ شناسه‌ی subject/condition/window.
-2. `step13_dDTF_extract.m`: برازش MVAR و اعتبارسنجی هر recording/condition با SIFT؛ ذخیره‌ی مدل‌ها و dDTF به‌صورت cache.
-3. `step14_connectivity_features.m`: تجمیع 37 ماتریس طبق فرض مستند؛ خروجی feature tensor و metadata.
-4. `step15_connectivity_select.m`: امتیازدهی AUC اتصال‌ها با LDA و انتخاب Top-30 در هر باند فقط در train fold.
-5. `step16_paper_classify.m`: بازسازی جدول‌های مقاله و مدل‌های هدف.
+## وضعیت پیاده‌سازی در مخزن
+- **انجام‌شده:** `step13_connectivity_windows.m` پنجره‌های بیرونی 6s/4s را از cacheهای A و B می‌سازد؛ برای هر recording باید 37 پنجره‌ی 14×768 ایجاد شود.
+- **انجام‌شده:** `utils/mwl_segment_windows.m` segmentation عمومی را انجام می‌دهد؛ `test_window_segmentation.m` تست مستقل ابعاد و مرز اولین/آخرین پنجره را دارد.
+- **هنوز اجرا نشده:** تست MATLAB و تولید cache واقعی؛ MATLAB/Octave در محیط فعلی موجود نیست.
+- **بعدی:** SIFT MVAR fit/validation و استخراج dDTF.
+
+## مراحل بعدی
+1. `step14_mvar_fit_validate.m`: برازش MVAR و اعتبارسنجی هر recording/condition با SIFT؛ ذخیره‌ی مدل‌ها و diagnostics.
+2. `step15_dDTF_extract.m`: استخراج dDTF در پنج باند از هر یک از 37 پنجره.
+3. `step16_connectivity_features.m`: تبدیل 37 ماتریس به feature tensor/recording-level feature با فرض مستند.
+4. `step17_connectivity_select.m`: امتیازدهی AUC اتصال‌ها با LDA و انتخاب Top-30 در هر باند فقط در train fold.
+5. `step18_paper_classify.m`: بازسازی جدول‌های مقاله و مدل‌های هدف.
 6. تست‌های unit برای ابعاد، ترتیب source→target، فرکانس‌ها، self-links، پایداری مدل و نبود leakage.
 
 ## نکته‌ی روش‌شناختی
