@@ -232,6 +232,10 @@ for i = 1:n
             if any(~isfinite(consistencyByWindow)) || any(~isfinite(stabilityByWindow))
                 error('SIFT consistency/stability diagnostics contain non-finite values.');
             end
+            if any(stabilityByWindow < 1)
+                error('step13:unstableModel', ...
+                    'At least one of the 37 MVAR windows is unstable; do not extract causal connectivity.');
+            end
             consistencyMean = mean(consistencyByWindow, 'omitnan');
             stabilityMean = mean(stabilityByWindow, 'omitnan');
 
