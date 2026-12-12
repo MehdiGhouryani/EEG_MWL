@@ -46,6 +46,19 @@ Step3 برای هر recording cache می‌سازد و در اجرای مجدد 
 step10_ic_profiles
 step11_blinkfree
 step12_protocol_sensitivity
+```
+
+پیش از Step13، یک آزمایش pilot مستقل برای ارزیابی پیش‌بینی خارج از نمونه‌ی Group Lasso ADMM اضافه شده است. این مرحله فقط دو subject می‌پذیرد، هر دو condition و نسخه‌های A/B را بررسی می‌کند، 9 پنجره‌ی تقریباً یکنواخت از 37 پنجره را انتخاب می‌کند و Orderهای 1 تا 3 را با split زمانی 80/20 می‌سنجد. نرمال‌سازی و detrend فقط روی بخش train برازش می‌شوند و بدون تغییر روی test اعمال می‌شوند؛ taper عمداً در این آزمون پیش‌بینی به‌کار نمی‌رود. مقدار lambda برای هر fit با heuristic `0.1*lambda_max` خود SIFT محاسبه و به‌صورت صریح به solver داده می‌شود تا قابل ثبت باشد. این یک diagnostic مستقل است، AIC فعلی Step13 را تغییر نمی‌دهد و به‌تنهایی مدل نهایی یا بازتولید مقاله را تأیید نمی‌کند. پنجره‌های 6/4 ثانیه هم‌پوشانی دارند؛ بنابراین 9 پنجره مستقل آماری نیستند.
+
+```matlab
+setenv('MWL_SIFT_SUBJECTS','1,2')
+step13a_mvar_oos_order_validation
+```
+
+خروجی raw و summary با نام `mvar_oos_admm_*.csv` در `results/` ذخیره می‌شوند. در summary مقدار کمتر `MeanTestNRMSE` بهتر است؛ `MeanRelativeImprovement` مثبت یعنی بهتر از پیش‌بینی baseline صفر. اگر Order=3 بهترین نتیجه باشد، چون بالاترین Order آزموده‌شده است، دامنه باید در آزمایش بعدی گسترش یابد و نباید فوراً به‌عنوان Order بهینه انتخاب شود. این pilot را با تعداد دو subject فقط برای کنترل پیاده‌سازی/رفتار اولیه تفسیر کنید.
+
+سپس مراحل اصلی را اجرا کنید:
+```matlab
 step13_mvar_fit_validate
 step14_dDTF_extract
 step15_connectivity_features
