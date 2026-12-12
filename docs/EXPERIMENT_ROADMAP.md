@@ -30,12 +30,13 @@
 
 ### Phase 3 — پیاده‌سازی dDTF مقاله (اولویت اصلی)
 1. نصب و version-lock کردن EEGLAB و SIFT 1.6.
-2. تنظیم sliding-window MVAR در SIFT با WindowLength=6s و WindowStepSize=4s؛ از 150s باید 37 ماتریس dDTF به دست آید. segmentation دستی جداگانه پیش از SIFT انجام نشود.
-3. برآورد MVAR؛ بررسی stationarity، residual whiteness، consistency، stability و انتخاب order با AIC.
-4. استخراج dDTF برای 14×14 کانال و پنج باند: 2–4، 4–8، 8–13، 13–32، 32–45 Hz.
-5. ساخت ویژگی‌های اتصال و انتخاب Top-30 هر باند با AUC/LDA فقط در train data.
-6. تعیین و مستندسازی روش تبدیل 37 پنجره به نمونه/ویژگی نهایی؛ مقاله این جزئیات را کاملاً روشن نکرده است.
-7. ساخت feature sets مقاله: Connectivity، Connectivity+PSD، Connectivity+Statistical، و Connectivity+PSD+Statistical.
+2. **کدنویسی شده:** Step13، sliding-window MVAR با WindowLength=6s و WindowStepSize=4s؛ انتخاب order با AIC و validation با whiteness/consistency/stability. از 150s انتظار 37 پنجره است.
+3. **کدنویسی شده:** Step14، استخراج dDTF در 2–45 Hz برای ماتریس‌های 14×14×44×37.
+4. **کدنویسی شده:** Step15، ساخت ویژگی‌های per-window شامل 770 Statistical+PSD و 980 Connectivity feature؛ تجمیع فرکانسی dDTF با میانگین در هر باند، به‌عنوان فرض شفاف.
+5. **باقی‌مانده:** تست واقعی Steps13–15 در MATLAB/SIFT 1.6 و بررسی diagnostics مدل‌ها.
+6. **باقی‌مانده:** Step16، انتخاب Top-30 هر باند با AUC/LDA فقط در train data.
+7. **باقی‌مانده:** Step17، طبقه‌بندی feature sets مقاله: Connectivity، Connectivity+PSD، Connectivity+Statistical و مسیرهای 93%.
+8. تعیین/مستندسازی روش تبدیل 37 پنجره به نمونه‌های classifier؛ مقاله این جزئیات را کاملاً روشن نکرده است.
 
 ### Phase 4 — بازسازی پروتکل و مقایسه
 1. تفسیر 70/30 + 7-fold را از متن مقاله بازسازی و فرض‌های لازم را آشکارا ثبت کنیم.
