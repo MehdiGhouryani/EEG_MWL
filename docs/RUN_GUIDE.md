@@ -50,8 +50,9 @@ step12_protocol_sensitivity
 step13_mvar_fit_validate
 step14_dDTF_extract
 step15_connectivity_features
+step16_paper_classify
 ```
-Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند. مراحل 13 تا 15، برازش/اعتبارسنجی MVAR، استخراج dDTF و ساخت ویژگی‌های پنجره‌ای Statistical+PSD و Connectivity را اجرا می‌کنند؛ هنوز در MATLAB runtime تأیید نشده‌اند.
+Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند. مراحل 13 تا 16، برازش/اعتبارسنجی MVAR، استخراج dDTF، ساخت ویژگی‌های پنجره‌ای و طبقه‌بندی با انتخاب Top-30 درون train fold را اجرا می‌کنند؛ هنوز در MATLAB runtime تأیید نشده‌اند.
 
 یا برای Step10 و Step11:
 ```matlab
@@ -71,6 +72,7 @@ harness_run_v6
 - `results/sift_mvar_index_<siftTag>.csv` و cache مدل‌های SIFT
 - `results/dDTF_index_<siftTag>.csv` و cache ماتریس‌های dDTF
 - `results/connectivity_features_index_<siftTag>.csv` و cache ویژگی‌های پنجره‌ای
+- `results/paper_connectivity_summary_<siftTag>.csv`، نتایج raw و فایل edge selection
 
 - `results/logs/` و `results/figures/`
 
