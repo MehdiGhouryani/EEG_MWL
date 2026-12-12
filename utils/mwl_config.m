@@ -52,11 +52,14 @@ cfg.siftWindowLengthSec = 6;
 cfg.siftWindowStepSec   = 4;
 cfg.siftMorderRange     = [1 20];       % search range; final order selected by AIC per SIFT windows
 cfg.siftOrderCriterion  = 'aic';
-cfg.siftAlgorithm       = 'Vieira-Morf';
+cfg.siftAlgorithm       = getenv('MWL_SIFT_ALGORITHM');
+if isempty(cfg.siftAlgorithm)
+    cfg.siftAlgorithm = 'Vieira-Morf';  % paper-track assumption; see SIFT notes for regularized alternative
+end
 cfg.siftTaper           = 'hamming';
 cfg.siftDetrendMethod   = 'linear';
 cfg.siftNormalizeMethods = {'time','ensemble'};
-cfg.siftDowndate        = true;
+cfg.siftDowndate        = strcmpi(cfg.siftAlgorithm,'Vieira-Morf');
 cfg.siftDdtfMethod      = 'dDTF';       % distinct from dDTF08
 cfg.siftAbsvalsq        = true;        % squared modulus in SIFT connectivity output
 cfg.siftFreqs           = 2:45;
