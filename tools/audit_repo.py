@@ -73,7 +73,7 @@ for token in [
 # dDTF output contract and explicit squared-modulus convention.
 step14 = read("step14_dDTF_extract.m")
 for token in [
-    "'absvalsq', true",
+    "'absvalsq', cfg.siftAbsvalsq",
     "EEG.CAT.Conn.(cfg.siftDdtfMethod)",
     "isreal(dDTF)",
     "numel(cfg.siftFreqs)",
