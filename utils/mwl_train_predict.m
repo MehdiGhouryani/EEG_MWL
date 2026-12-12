@@ -1,0 +1,34 @@
+function yhat = mwl_train_predict(name, Xtr, ytr, Xte)
+% Z-score with training statistics, fit one model, predict test rows.
+yhat = nan(size(Xte, 1), 1);
+try
+    keep = std(Xtr, 0, 1) > 1e-10;
+    mu = mean(Xtr(:, keep), 1);
+    sd = std(Xtr(:, keep), 0, 1);
+    Xtr = (Xtr(:, keep) - mu) ./ sd;
+    Xte = (Xte(:, keep) - mu) ./ sd;
+    switch name
+        case 'SVM'
+            mdl = fitcsvm(Xtr, ytr, 'KernelFunction', 'linear');
+        case 'NN'
+            mdl = fitcnet(Xtr, ytr, 'LayerSizes', [10 10], ...
+                'Activations', 'relu', 'IterationLimit', 1000);
+        case 'DT'
+            mdl = fitctree(Xtr, ytr);
+        case 'KNN'
+            mdl = fitcknn(Xtr, ytr, 'NumNeighbors', 5);
+        case 'LDA'
+            mdl = fitcdiscr(Xtr, ytr, 'DiscrimType', 'pseudoLinear');
+        case 'EL'
+            mdl = fitcensemble(Xtr, ytr, 'Method', 'Bag', 'NumLearningCycles', 30);
+        case 'NB'
+            mdl = fitcnb(Xtr, ytr);
+        otherwise
+            error('Unknown model: %s', name);
+    end
+    yhat = predict(mdl, Xte);
+catch ME
+    mwl_log('WARN', 'model=%s fit failed where=%s msg=%s', name, ...
+        mwl_err_where(ME), ME.message);
+end
+end
