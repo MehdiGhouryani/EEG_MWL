@@ -143,6 +143,12 @@ for token in ["recordCorrect", "subjectAccuracy", "unique(recordId,'stable')"]:
         fail(f"Subject metric helper missing aggregation contract: {token}")
 if "t_subject_metrics" not in read("step1_env_test.m"):
     fail("Step1 must regression-test subject-level metric aggregation")
+folds = read("utils/mwl_make_folds.m")
+for token in ["mwl:folds:subjects", "mwl:folds:counts", "mwl:folds:groups"]:
+    if token not in folds:
+        fail(f"Subject fold helper missing input validation: {token}")
+if "t_group_folds" not in read("step1_env_test.m"):
+    fail("Step1 must regression-test deterministic subject-grouped folds")
 envtest = read("step1_env_test.m")
 if "tr = [1:25 31:55]" not in envtest or "te = [26:30 56:60]" not in envtest:
     fail("classifier environment smoke test must include both classes in train and test")
