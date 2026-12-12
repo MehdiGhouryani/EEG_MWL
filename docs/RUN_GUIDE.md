@@ -57,6 +57,8 @@ setenv('MWL_SIFT_MORDER_MAX','3')
 step13a_mvar_oos_order_validation
 ```
 
+مرز نهایی باند Gamma در PSD نیز به‌صورت inclusive روی 45Hz اعمال می‌شود تا با باند Gamma در Step15/dDTF سازگار باشد؛ مرزهای میانی همچنان نیمه‌بازند تا bin مرزی دوبار شمرده نشود.
+
 Step3 در نسخه‌ی جدید ستون `Condition` را در summary می‌نویسد؛ برای سازگاری، Step13 و Step13a نام قدیمی `Cond` را نیز هنگام خواندن به `Condition` تبدیل می‌کنند.
 
 در فایل raw، زمان تغییر cache پیش‌پردازش (`PreprocCacheDatenum`) و شناسه‌ی تنظیمات SIFT (`SiftConfigTag`) نیز ثبت می‌شوند تا منبع داده و پیکربندی هر fit قابل ردیابی باشد.
