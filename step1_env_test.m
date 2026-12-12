@@ -18,6 +18,7 @@ tests = { ...
     'features_code',      @t_features; ...
     'classifiers_code',   @t_classifiers; ...
     'subject_metrics',    @t_subject_metrics; ...
+    'group_folds',        @t_group_folds; ...
     'misc_functions',     @t_misc ...
     };
 
@@ -129,6 +130,27 @@ yhRec = [0;0;0;1;0;1];
 [ids,acc] = mwl_aggregate_subject_accuracy(yRec,yhRec,recordId,subject);
 if ~isequal(ids,[1;2;3]) || max(abs(acc-[0.5;1;1])) > 1e-12
     error('Subject-level aggregation returned incorrect values.');
+end
+end
+
+function t_group_folds(~)
+subject = repelem((1:14)',2);
+labels = repmat([0;1],14,1);
+folds = mwl_make_folds(subject,7,3,42);
+if ~isequal(folds,mwl_make_folds(subject,7,3,42))
+    error('Subject-wise fold generation is not deterministic.');
+end
+for r = 1:size(folds,2)
+    for s = 1:14
+        if numel(unique(folds(subject == s,r))) ~= 1
+            error('Recordings/windows from one subject were split across folds.');
+        end
+    end
+    for k = 1:7
+        if ~isequal(unique(labels(folds(:,r) == k))',[0 1])
+            error('A subject-grouped fold does not contain both classes.');
+        end
+    end
 end
 end
 
