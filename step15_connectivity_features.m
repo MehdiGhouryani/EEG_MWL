@@ -1,0 +1,186 @@
+function step15_connectivity_features()
+% Step 15: convert dDTF spectra into five band-specific directed-connectivity features.
+% One row = one 6 s SIFT sliding window; each band has 14 x 14 row/column channel edges.
+% Frequency aggregation is the mean dDTF across bins in the specified band (explicit assumption).
+cfg = setup_project(false);
+mwl_log('INIT', 'step15');
+
+indexFile = fullfile(cfg.resultsDir, sprintf('dDTF_index_%s.csv', cfg.siftTag));
+mwl_require_file(indexFile, 'step14_dDTF_extract');
+M = readtable(indexFile);
+if any(~ismember(string(M.Status), ["created","cached"]))
+    error('step15:invalidInput', 'dDTF index contains failed or missing rows. Fix Step14 first.');
+end
+
+nCh = cfg.nChannels;
+nEdges = nCh * nCh;
+nBands = numel(cfg.bandNames);
+nWindowsExpected = 37;
+nFeatures = nEdges * nBands;
+[sourceIndex, columnIndex] = ndgrid(1:nCh, 1:nCh);
+edgeMap = table(sourceIndex(:), columnIndex(:), ...
+    string(cfg.chanNames(sourceIndex(:)))', string(cfg.chanNames(columnIndex(:)))', ...
+    sourceIndex(:) == columnIndex(:), ...
+    'VariableNames', {'RowChannelIndex','ColumnChannelIndex', ...
+    'RowChannel','ColumnChannel','IsDiagonal'});
+featureNames = strings(1, nFeatures);
+for b = 1:nBands
+    for e = 1:nEdges
+        featureNames((b-1)*nEdges + e) = sprintf('%s_row%s_col%s', ...
+            cfg.bandNames{b}, cfg.chanNames{sourceIndex(e)}, cfg.chanNames{columnIndex(e)});
+    end
+end
+
+outDir = fullfile(cfg.resultsDir, sprintf('connectivity_features_%s', cfg.siftTag));
+if ~isfolder(outDir), mkdir(outDir); end
+n = height(M);
+Subject = M.Subject;
+Label = M.Label;
+Condition = string(M.Condition);
+FileName = string(M.FileName);
+Version = string(M.Version);
+OutputFile = strings(n,1);
+NumWindows = zeros(n,1);
+NumFeatures = zeros(n,1);
+Status = strings(n,1);
+nNew = 0;
+nCached = 0;
+nFail = 0;
+t0 = tic;
+
+for i = 1:n
+    sourceFile = char(string(M.OutputFile(i)));
+    [~,base] = fileparts(sourceFile);
+    outFile = fullfile(outDir, [base '_features.mat']);
+    OutputFile(i) = string(outFile);
+    if ~isfile(sourceFile)
+        Status(i) = "missing_dDTF";
+        nFail = nFail + 1;
+        mwl_log('ERROR', 'missing dDTF cache: %s', sourceFile);
+        continue
+    end
+    src = dir(sourceFile);
+
+    % Reuse only a complete feature cache newer than the dDTF source.
+    if isfile(outFile)
+        try
+            vars = whos('-file', outFile);
+            names = {vars.name};
+            if ~all(ismember({'X','windowMeta','edgeMap','featureNames','mwlConnectivityInfo'}, names))
+                error('connectivity feature cache missing required variables');
+            end
+            C = load(outFile, 'mwlConnectivityInfo');
+            if ~strcmp(C.mwlConnectivityInfo.siftTag, cfg.siftTag) || ...
+                    ~strcmp(C.mwlConnectivityInfo.version, char(Version(i))) || ...
+                    abs(C.mwlConnectivityInfo.sourceDdtfDatenum - src.datenum) > 1e-10 || ...
+                    C.mwlConnectivityInfo.numWindows ~= nWindowsExpected || ...
+                    C.mwlConnectivityInfo.numFeatures ~= nFeatures
+                error('stale or incomplete connectivity feature cache');
+            end
+            NumWindows(i) = C.mwlConnectivityInfo.numWindows;
+            NumFeatures(i) = C.mwlConnectivityInfo.numFeatures;
+            Status(i) = "cached";
+            nCached = nCached + 1;
+            continue
+        catch ME
+            mwl_log('WARN', 'connectivity feature cache invalid for %s (%s); rebuilding', ...
+                base, ME.message);
+        end
+    end
+
+    try
+        D = load(sourceFile, 'dDTF','freqs','windowTimes','mwlDdtfInfo');
+        if ~isfield(D,'dDTF') || ~isfield(D,'freqs') || ~isfield(D,'windowTimes')
+            error('dDTF cache must contain dDTF, freqs and windowTimes.');
+        end
+        expectedSize = [nCh, nCh, numel(cfg.siftFreqs), nWindowsExpected];
+        if ~isequal(size(D.dDTF), expectedSize)
+            error('Expected dDTF dimensions %s, received %s.', ...
+                mat2str(expectedSize), mat2str(size(D.dDTF)));
+        end
+        if ~isequal(D.freqs(:)', cfg.siftFreqs(:)') || numel(D.windowTimes) ~= nWindowsExpected
+            error('Frequency vector or window-time vector does not match the SIFT configuration.');
+        end
+        if ~isreal(D.dDTF) || any(~isfinite(D.dDTF(:)))
+            error('dDTF must be real and finite.');
+        end
+
+        X = zeros(nWindowsExpected, nFeatures, 'single');
+        for b = 1:nBands
+            lo = cfg.bandEdgesHz(b,1);
+            hi = cfg.bandEdgesHz(b,2);
+            if b == nBands
+                fidx = D.freqs >= lo & D.freqs <= hi;
+            else
+                fidx = D.freqs >= lo & D.freqs < hi;
+            end
+            if ~any(fidx)
+                error('No frequency bins fall in band %s (%g-%g Hz).', ...
+                    cfg.bandNames{b}, lo, hi);
+            end
+            bandConn = mean(double(D.dDTF(:,:,fidx,:)), 3, 'omitnan');
+            for w = 1:nWindowsExpected
+                Mband = bandConn(:,:,1,w);
+                cols = (b-1)*nEdges + (1:nEdges);
+                X(w,cols) = single(reshape(Mband, 1, []));
+            end
+        end
+        if any(~isfinite(X(:)))
+            error('Connectivity feature matrix contains non-finite values.');
+        end
+
+        windowMeta = table( ...
+            repmat(Subject(i),nWindowsExpected,1), ...
+            repmat(Label(i),nWindowsExpected,1), ...
+            repmat(Condition(i),nWindowsExpected,1), ...
+            repmat(FileName(i),nWindowsExpected,1), ...
+            repmat(Version(i),nWindowsExpected,1), ...
+            (1:nWindowsExpected)', double(D.windowTimes(:)), ...
+            'VariableNames', {'Subject','Label','Condition','FileName','Version', ...
+            'WindowIndex','WindowCenterSec'});
+        mwlConnectivityInfo = struct( ...
+            'siftTag', cfg.siftTag, ...
+            'method', cfg.siftDdtfMethod, ...
+            'subject', Subject(i), ...
+            'label', Label(i), ...
+            'condition', char(Condition(i)), ...
+            'fileName', char(FileName(i)), ...
+            'version', char(Version(i)), ...
+            'sourceDdtfFile', sourceFile, ...
+            'sourceDdtfDatenum', src.datenum, ...
+            'numWindows', nWindowsExpected, ...
+            'numFeatures', nFeatures, ...
+            'numEdges', nEdges, ...
+            'numBands', nBands, ...
+            'frequencyAggregation', 'mean within band', ...
+            'sampleUnit', 'SIFT sliding window', ...
+            'diagonalEdgesRetained', true, ...
+            'edgeOrder', 'MATLAB column-major: row channel varies fastest');
+        save(outFile, 'X','windowMeta','edgeMap','featureNames', ...
+            'bandNames','bandEdgesHz','mwlConnectivityInfo','-v7.3');
+        NumWindows(i) = nWindowsExpected;
+        NumFeatures(i) = nFeatures;
+        Status(i) = "created";
+        nNew = nNew + 1;
+        if mod(i,8) == 0 || i == n
+            mwl_log('INFO', 'features=%d/%d created=%d cached=%d elapsed=%.1fmin', ...
+                i,n,nNew,nCached,toc(t0)/60);
+        end
+    catch ME
+        Status(i) = "failed";
+        nFail = nFail + 1;
+        mwl_log('ERROR', 'feature conversion failed for %s/%s/%s where=%s msg=%s', ...
+            FileName(i),Condition(i),Version(i),mwl_err_where(ME),ME.message);
+    end
+end
+
+T = table(Subject,Label,Condition,FileName,Version,OutputFile,NumWindows,NumFeatures,Status);
+outIndex = fullfile(cfg.resultsDir, sprintf('connectivity_features_index_%s.csv', cfg.siftTag));
+writetable(T,outIndex);
+mwl_log('INFO', 'connectivity feature summary created=%d cached=%d failed=%d index=%s elapsed=%.1fmin', ...
+    nNew,nCached,nFail,outIndex,toc(t0)/60);
+if nFail > 0
+    error('step15:failed', '%d connectivity feature conversion(s) failed. See log and index CSV.',nFail);
+end
+mwl_log('INFO', 'STEP 15 DONE');
+end
