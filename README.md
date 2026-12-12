@@ -8,7 +8,7 @@
 
 - کد MATLAB نسخه v7 شامل 11 مرحله و توابع مشترک به مخزن منتقل شده است.
 - `run_all.m` مراحل 1 تا 9 را اجرا می‌کند؛ مراحل 10 و 11 تشخیصی‌اند.
-- Step12 جدید، حساسیت نتایج به split recording-level در برابر subject-level را بررسی می‌کند؛ Step13 پنجره‌های 6s/4s مقاله را می‌سازد. هر دو اختیاری‌اند و در runner اصلی نیستند.
+- Step12 جدید، حساسیت نتایج به split recording-level در برابر subject-level را بررسی می‌کند و اختیاری است. مرحله‌ی SIFT/MVAR با پنجره‌ی لغزان 6s/4s هنوز پیاده‌سازی نشده است.
 - راهنمای اجرا: [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md).
 - وضعیت مهاجرت: [docs/MIGRATION_STATUS.md](docs/MIGRATION_STATUS.md).
 - ممیزی مقاله: [docs/REFERENCE_PAPER.md](docs/REFERENCE_PAPER.md).
@@ -51,4 +51,4 @@
 
 ## اجرا
 
-پیش‌نیازها و دستورهای کامل در [RUN_GUIDE.md](docs/RUN_GUIDE.md) هستند. پس از نصب MATLAB، toolboxها، EEGLAB و آماده‌سازی داده، ابتدا `step1_env_test`، سپس `run_selftest`، `smoke_test_v7` و `test_window_segmentation` را اجرا کنید.
+پیش‌نیازها و دستورهای کامل در [RUN_GUIDE.md](docs/RUN_GUIDE.md) هستند. پس از نصب MATLAB، toolboxها، EEGLAB و آماده‌سازی داده، ابتدا `step1_env_test`، سپس `run_selftest`، `smoke_test_v7` را اجرا کنید.
