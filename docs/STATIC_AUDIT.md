@@ -19,7 +19,7 @@ Date: 2026-12-12
 
 ## Automated repository checks
 - GitHub Actions workflow در `.github/workflows/static-audit.yml`، `tools/audit_repo.py` را روی push/PR اجرا می‌کند.
-- Static repository contract checks در commit `85e38f5` موفق شدند (GitHub Actions: success؛ پس از تکمیل اجرای جدید دوباره به‌روزرسانی می‌شود). این تست‌ها window count، config، field contracts، هویت cacheها، قرارداد Step13a و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
+- Static repository contract checks در commit `22e1422` موفق شدند (GitHub Actions: success). این نسخه، قرارداد ستون Condition، سازگاری summary قدیمی و گزارش Step13a به تفکیک subject را نیز پوشش می‌دهد. این تست‌ها window count، config، field contracts، هویت cacheها، قرارداد Step13a و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
 
 ## مواردی که هنوز runtime-verified نیستند
 - MATLAB syntax/runtime.
