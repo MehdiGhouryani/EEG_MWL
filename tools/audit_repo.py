@@ -14,6 +14,7 @@ REQUIRED = [
     "step13a_mvar_oos_order_validation.m",
     "utils/mwl_mvar_oos_prepare.m",
     "utils/mwl_mvar_oos_score.m",
+    "utils/mwl_mvar_spectral_radius.m",
     "step14_dDTF_extract.m",
     "step15_connectivity_features.m",
     "step16_paper_classify.m",
@@ -112,6 +113,9 @@ for token in [
     "DualResidual",
     "MeanADMMIterations",
     "MaxADMMIterations",
+    "mwl_mvar_spectral_radius",
+    "SpectralRadius",
+    "Stable",
     "Rho(row)",
     "Alpha(row)",
     "MaxIterations(row)",
@@ -124,6 +128,10 @@ prepare = read("utils/mwl_mvar_oos_prepare.m")
 for token in ["trainMean = mean(trainRaw,2)", "trainScale = std(trainRaw,0,2)", "designTrain \\ trainZ'", "testZ"]:
     if token not in prepare:
         fail(f"OOS preprocessing missing train-only transform: {token}")
+stability = read("utils/mwl_mvar_spectral_radius.m")
+for token in ["companion(1:nChannels,:)", "eig(companion)", "radius < 1"]:
+    if token not in stability:
+        fail(f"VAR stability helper missing companion-matrix contract: {token}")
 score = read("utils/mwl_mvar_oos_score.m")
 for token in ["one-step-ahead", "coefficientBlock", "testNRMSE", "baselineNRMSE"]:
     if token not in score:
