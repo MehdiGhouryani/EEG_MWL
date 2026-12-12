@@ -69,6 +69,12 @@ TrainSamples = zeros(nRows,1);
 TestSamples = zeros(nRows,1);
 Lambda = nan(nRows,1);
 NonzeroDirectedGroups = nan(nRows,1);
+ADMMIterations = zeros(nRows,1);
+ADMMConverged = false(nRows,1);
+PrimalResidual = nan(nRows,1);
+PrimalTolerance = nan(nRows,1);
+DualResidual = nan(nRows,1);
+DualTolerance = nan(nRows,1);
 TestNRMSE = nan(nRows,1);
 BaselineNRMSE = nan(nRows,1);
 RelativeImprovement = nan(nRows,1);
@@ -124,10 +130,37 @@ for i = 1:height(M)
 
                 try
                     lambda = mwl_mvar_admm_lambda(trainData,p,cfg.nChannels);
-                    [AR,~] = mvar_glADMM( ...
-                        'data',reshape(trainData,cfg.nChannels,nTrain,1), ...
-                        'morder',p, ...
-                        'admm_args',{'lambda',lambda});
+                    % Match SIFT mvar_glADMM's design matrix, group layout and
+                    % coefficient reconstruction, but call admm_gl directly
+                    % to retain primal/dual convergence diagnostics.
+                    [Xpred,Y] = hlp_mkVarPredMatrix( ...
+                        reshape(trainData,cfg.nChannels,nTrain,1),p);
+                    A = blkdiageye(sparse(Xpred),cfg.nChannels);
+                    b = hlp_vec(Y);
+                    blocks = p*ones(1,cfg.nChannels^2);
+                    blockSize = [nTrain-p,p*cfg.nChannels];
+                    [z,~,history] = admm_gl('A',A,'y',b,'blks',blocks, ...
+                        'lambda',lambda,'designMatrixBlockSize',blockSize, ...
+                        'arg_direct',true);
+                    lastIter = find(isfinite(history.r_norm),1,'last');
+                    if isempty(lastIter)
+                        error('SIFT ADMM returned no convergence diagnostics.');
+                    end
+                    ADMMIterations(row) = lastIter;
+                    PrimalResidual(row) = history.r_norm(lastIter);
+                    PrimalTolerance(row) = history.eps_pri(lastIter);
+                    DualResidual(row) = history.s_norm(lastIter);
+                    DualTolerance(row) = history.eps_dual(lastIter);
+                    ADMMConverged(row) = ...
+                        PrimalResidual(row) < PrimalTolerance(row) && ...
+                        DualResidual(row) < DualTolerance(row);
+                    if ~ADMMConverged(row)
+                        error('SIFT ADMM did not converge within %d iterations.',lastIter);
+                    end
+                    ARlags = zeros(p,cfg.nChannels,cfg.nChannels);
+                    ARlags(:) = z;
+                    AR = reshape(permute(full(ARlags),[3 2 1]), ...
+                        [cfg.nChannels cfg.nChannels*p]);
                     if ~isequal(size(AR),[cfg.nChannels cfg.nChannels*p]) || ...
                             any(~isfinite(AR(:)))
                         error('SIFT ADMM returned invalid VAR coefficients.');
@@ -159,7 +192,9 @@ end
 
 T = table(Subject,Label,Condition,FileName,Version,WindowIndex,WindowStartSample, ...
     ModelOrder,TrainSamples,TestSamples,Lambda,NonzeroDirectedGroups, ...
-    TestNRMSE,BaselineNRMSE,RelativeImprovement,Status,ErrorMessage);
+    ADMMIterations,ADMMConverged,PrimalResidual,PrimalTolerance, ...
+    DualResidual,DualTolerance,TestNRMSE,BaselineNRMSE, ...
+    RelativeImprovement,Status,ErrorMessage);
 subsetToken = strjoin(string(cfg.siftSubjectSubset),'-');
 stem = sprintf('mvar_oos_admm_%s_s%s_w%d',cfg.tag,subsetToken,numel(windowIndices));
 rawFile = fullfile(cfg.resultsDir,[stem '.csv']);
