@@ -200,6 +200,9 @@ if numel(unique(rows.FileName)) ~= expected || ...
         numel(unique(rows.Subject)) ~= cfg.nSubjects
     error('step16:duplicates','Version %s contains duplicate/missing recordings or subjects.',versionName);
 end
+if any(~ismember(string(rows.Condition),string(cfg.conds)))
+    error('step16:conditions','Feature index contains an unknown condition label.');
+end
 pairKey = string(rows.Subject) + "_" + string(rows.Condition);
 if numel(unique(pairKey)) ~= expected
     error('step16:duplicates','Each subject/condition must occur exactly once in version %s.',versionName);
