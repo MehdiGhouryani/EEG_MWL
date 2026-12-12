@@ -41,6 +41,10 @@
 
 مسیر بعدی: اجرای MATLAB/SIFT، رفع خطاهای واقعی، بررسی MVAR feasibility، بازسازی 70/30، و مقایسه‌ی جداگانه‌ی paper-style و subject-independent.
 
+## بررسی خودکار مخزن
+
+GitHub Actions یک static contract audit را در هر push/PR اجرا می‌کند: [Static audit workflow](https://github.com/MehdiGhouryani/EEG_MWL/actions/workflows/static-audit.yml). این بررسی سازگاری فایل‌ها و قراردادهای داده را کنترل می‌کند و جای اجرای MATLAB/EEGLAB/SIFT را نمی‌گیرد.
+
 ## ساختار
 
 - ریشه: مراحل MATLAB و runnerها.
