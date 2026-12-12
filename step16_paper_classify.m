@@ -95,6 +95,10 @@ for v = 1:numel(versions)
 
                     [Xtr,Xte,sel] = build_target_features(target,Xconn,Xstat, ...
                         tr,te,selectedByBand,selectionByBand,cfg);
+                    % Pair classifier randomness across versions and make each
+                    % outer-fold/target fit independently reproducible.
+                    rng(cfg.seed + 100000*v + 10000*find(strcmp(tracks,track)) + ...
+                        1000*r + 10*k + t,'twister');
                     pred = mwl_train_predict(target.model,Xtr,y(tr),Xte);
                     if numel(pred) ~= sum(te) || any(~isfinite(pred))
                         error('step16:modelFailure', ...
