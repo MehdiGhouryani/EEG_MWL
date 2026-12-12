@@ -210,6 +210,13 @@ for token in [
         fail(f"Step14 missing required dDTF contract: {token}")
 
 # Step15 producer and Step16 consumer must agree on saved feature names.
+features = read("utils/mwl_features.m")
+for token in ["edge(2) == cfg.bandEdgesHz(end,2)", "fr <= edge(2)"]:
+    if token not in features:
+        fail(f"PSD band edge handling missing: {token}")
+if "Gamma PSD feature must include the 45 Hz upper boundary" not in read("step1_env_test.m"):
+    fail("Step1 must regression-test the inclusive 45 Hz gamma PSD boundary")
+
 step15 = read("step15_connectivity_features.m")
 step16 = read("step16_paper_classify.m")
 for token in ["'Xconn'", "'Xstat'", "'windowMeta'", "'edgeMap'", "directionConvention", "mwlDdtfInfo", "mwlConnectivityInfo.subject", "mwlConnectivityInfo.label", "C.mwlConnectivityInfo.condition", "D.mwlDdtfInfo.condition"]:
