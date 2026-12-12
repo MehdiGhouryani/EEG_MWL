@@ -32,7 +32,7 @@
 - هر recording و هر دو preprocessing version A/B را جداگانه پردازش می‌کند.
 - SIFT CAT preparation، AIC order selection، MVAR fit و validation با residual whiteness، consistency و stability.
 - خروجی cache شامل EEG/MVAR و metadata؛ index شامل subject، condition، version، order، تعداد پنجره و وضعیت است.
-- Step13 از SIFT `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر داده را ثبت می‌کند. اگر حتی یکی از 37 پنجره ناپایدار باشد، recording رد می‌شود و Step14 اجازه‌ی استخراج dDTF از آن را نمی‌دهد.
+- Step13 از SIFT `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر داده را ثبت می‌کند. برای Vieira-Morf، اگر order منتخب ratio بالاتر از 1 ایجاد کند، fit قبل از اجرا متوقف می‌شود؛ اگر حتی یکی از 37 پنجره ناپایدار باشد، recording رد می‌شود و Step14 اجازه‌ی استخراج dDTF از آن را نمی‌دهد.
 - ساختار validation در metadata شامل نرخ whiteness، consistency و stability به‌صورت summary و آرایه‌های per-window نگهداری می‌شود.
 
 ### Step14 — `step14_dDTF_extract.m`
@@ -54,7 +54,7 @@
 - سه track: random window، recording-grouped و subject-grouped 7-fold.
 - انتخاب Top-30 هر باند با inner 7-fold univariate LDA score و AUC انجام می‌شود؛ تمام inner folds فقط از outer-training rows ساخته می‌شوند.
 - edge ranking برای هر band/outer fold یک‌بار محاسبه و بین targetهای مرتبط reuse می‌شود.
-- خروجی هم window metrics و هم recording metrics پس از majority vote را گزارش می‌کند.
+- خروجی window metrics، recording metrics پس از majority vote و subject accuracy را گزارش می‌کند. Subject accuracy میانگین درستی predictionهای recording هر subject است؛ SD بین subjectها و تغییر mean در repeatها نیز ذخیره می‌شوند.
 - مدل‌های طبقه‌بندی از تنظیمات ثابت `mwl_train_predict` استفاده می‌کنند؛ hyperparameter tuning کامل و outer 70/30 holdout هنوز اضافه نشده‌اند.
 
 ## ریسک بحرانی: کفایت داده برای MVAR
