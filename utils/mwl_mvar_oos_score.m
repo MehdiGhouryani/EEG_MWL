@@ -5,6 +5,7 @@ function score = mwl_mvar_oos_score(AR,trainData,testData)
 
 if ~isnumeric(AR) || ~isreal(AR) || ~ismatrix(AR) || ...
         ~isnumeric(trainData) || ~isnumeric(testData) || ...
+        ~ismatrix(trainData) || ~ismatrix(testData) || ...
         ~isreal(trainData) || ~isreal(testData)
     error('mwl:oos:scoreType','AR and data must be real numeric matrices.');
 end
@@ -19,6 +20,9 @@ if any(~isfinite(AR(:))) || any(~isfinite(trainData(:))) || any(~isfinite(testDa
 end
 
 modelOrder = size(AR,2)/nChannels;
+if modelOrder < 1 || modelOrder ~= round(modelOrder)
+    error('mwl:oos:modelOrder','VAR model order must be a positive integer.');
+end
 nTrain = size(trainData,2);
 nTest = size(testData,2);
 if nTrain <= modelOrder
