@@ -1,38 +1,33 @@
-# Static audit of v7 source migration
+# Static audit — EEG_MWL
 
 Date: 2026-12-12
 
-## File inventory
-- Source archive contains 35 MATLAB files.
-- Repository contains 18 root-level MATLAB files and 17 shared functions in `utils/`.
-- All 11 pipeline/diagnostic steps are present.
-- `run_all.m` calls steps 1–9; steps 10–11 are run separately by the harness.
+## Repository inventory
+- مخزن در حال حاضر شامل 65 فایل tracked در tree بررسی‌شده است.
+- 35 فایل MATLAB از نسخه v7 مرجع (18 فایل ریشه + 17 helper در `utils/`) حفظ شده‌اند.
+- Steps12–16 و مستندات SIFT/پروتکل بعداً به آن اضافه شده‌اند.
+- `run_all.m` فقط Steps1–9 را اجرا می‌کند؛ Steps10–16 اختیاری/تشخیصی‌اند.
 
-## Dependency scan
-A static scan of the 35-file source package found 17 distinct `mwl_*` helper references. All 17 have matching function definitions in the package:
-`mwl_config`, `mwl_err_where`, `mwl_feature_names`, `mwl_features`, `mwl_filter_copy`, `mwl_holm`, `mwl_ica_fit`, `mwl_log`, `mwl_make_eeg`, `mwl_make_folds`, `mwl_preprocess`, `mwl_quiet`, `mwl_require_file`, `mwl_set_chanlocs`, `mwl_subject_acc`, `mwl_train_predict`, `mwl_write_lines`.
+## Hardening
+- `step3_preprocess` cacheهای ناقص را با `whos('-file',...)`، ابعاد و metadata رد می‌کند.
+- `mwl_features` برای پنجره‌های flat/near-zero مقدار finite تولید می‌کند و Step1 این حالت را تست می‌کند.
+- Step13 ساختار validation SIFT را از `PCstats.PC`, `stabilitystats.stability` و whiteness fields می‌خواند؛ parameter ratio و rank مؤثر را ثبت می‌کند.
+- Step14 metadata source، dimensions و `absvalsq=true` را کنترل می‌کند.
+- Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره و recording جدا هستند.
 
-## Hardening applied during migration
-- `step3_preprocess` now checks that cached MAT files contain `dataA`, `dataB`, and `info`; validates matrix dimensions/channel count; and checks consistency between `info.samples` and cached matrix length before accepting a cache.
-- The cache metadata check uses `whos('-file',...)` to avoid loading full EEG matrices solely to validate cache structure.
-
-## Not verified in this environment
-- MATLAB syntax/runtime execution.
-- EEGLAB, ICLabel, DIPFIT, CleanLine, ASR or SIFT integration.
+## مواردی که هنوز runtime-verified نیستند
+- MATLAB syntax/runtime.
+- EEGLAB، ICLabel، DIPFIT و SIFT 1.6 integration.
 - `step1_env_test`, `run_selftest`, `smoke_test_v7`.
-- Reproduction of the archived Accuracy numbers.
+- اجرای Steps12–16 و دقت‌های حاصل.
+- پایداری 14-channel MVAR با 6s windows در شرایط rank/parameter ratio فعلی.
 
-The local execution environment has neither MATLAB nor Octave installed. Static dependency completeness is not a substitute for MATLAB runtime validation.
+## Methodological warnings
+- برای 14 کانال و 6 ثانیه، نسبت پارامتر به داده برای MVAR بدون regularization بالاست؛ SIFT preflight این هشدار را نشان می‌دهد.
+- CAR می‌تواند rank مؤثر را به 13 کاهش دهد.
+- `absvalsq=true`، میانگین‌گیری dDTF در باند و model-fitting options فرض‌های مستند هستند.
+- Step16 split trackهای window-random، recording-grouped و subject-grouped را جدا نگه می‌دارد؛ subject-grouped به معنی subject-level aggregation metric نیست.
+- outer 70/30 و hyperparameter tuning کامل هنوز باقی است.
 
-
-## Step12 protocol sensitivity (new, not part of v7)
-- Added `step12_protocol_sensitivity.m` to compare recording-level 70/30 holdout, subject-level 70/30 holdout, random recording-level 7-fold, and subject-grouped 7-fold.
-- Targets are gamma+NN (approximate current analogue of the paper's Statistical+PSD/Gamma/NN) and all+SVM (current strongest baseline).
-- Split seeds are reset so A/B use paired splits.
-- This script is intentionally not included in `run_all.m`; it is optional and has not been run in MATLAB.
-
-
-## SIFT design correction
-- The NCIM paper's 6s window and 4s step describe the sliding-window MVAR fit in SIFT, which produces the reported 37 dDTF matrices from a 150-second recording.
-- A separate manual segmentation stage was deliberately removed to avoid double-windowing before SIFT.
-- Steps13–16 now implement direct SIFT MVAR fit/validation, dDTF extraction, matched-window Statistical+PSD/Connectivity features, and fold-local Top-30 classification. They are present but not runtime-tested. Step16 uses empirical univariate rank-AUC as a leakage-safe approximation; the paper's full 7-fold LDA-based edge scoring remains a replication detail to validate.
+## Conclusion
+Static completeness and API-source inspection are not substitutes for a MATLAB/SIFT run. هیچ Accuracy جدیدی تا اجرای موفق pipeline گزارش نمی‌شود.
