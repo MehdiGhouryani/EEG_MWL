@@ -22,7 +22,7 @@ vers = {'A', 'B'};
 Fs   = {L.FA, L.FB};
 
 folds = mwl_make_folds(subj, cfg.nFold, cfg.nRep, cfg.seed);
-rng(cfg.seed);
+rng(cfg.seed);                       % model randomness independent of fold generation
 mwl_log('INFO', 'tag=%s samples=%d subjects=%d features=%d', ...
     cfg.tag, n, numel(unique(subj)), size(L.FA, 2));
 mwl_log('INFO', 'folds=%d reps=%d sets=%d models=%d topK=%d', ...
