@@ -1,0 +1,213 @@
+function step13a_mvar_oos_order_validation()
+% Step 13a: pilot diagnostic for Group Lasso ADMM model-order selection.
+% Uses two subjects, both conditions and preprocessing versions A/B.
+% Nine evenly spaced 6 s windows are evaluated with a chronological 80/20
+% train/test split. Candidate orders are 1:3. This does not alter Step13's
+% paper-track AIC procedure or the final SIFT model-fitting configuration.
+
+cfg = setup_project(true);
+mwl_log('INIT','step13a_mvar_oos');
+if numel(cfg.siftSubjectSubset) ~= 2
+    error('step13a:pilotOnly', ...
+        'This diagnostic is pilot-only. Set MWL_SIFT_SUBJECTS to exactly two subjects, e.g. 1,2.');
+end
+if ~strcmpi(cfg.siftDetrendMethod,'linear') || ...
+        ~any(strcmpi(cfg.siftNormalizeMethods,'time'))
+    error('step13a:preprocessConfig', ...
+        'OOS validation currently requires SIFT time normalization and linear detrending.');
+end
+
+required = {'mvar_glADMM','admm_gl','hlp_mkVarPredMatrix','blkdiageye','hlp_vec'};
+for k = 1:numel(required)
+    if isempty(which(required{k}))
+        error('step13a:noSIFT','Required SIFT function not found: %s.',required{k});
+    end
+end
+
+summaryFile = fullfile(cfg.resultsDir,sprintf('preproc_summary_%s.csv',cfg.tag));
+mwl_require_file(summaryFile,'step3_preprocess');
+M = readtable(summaryFile);
+M = M(ismember(M.Subject,cfg.siftSubjectSubset),:);
+expectedRecordings = numel(cfg.siftSubjectSubset)*numel(cfg.conds);
+if height(M) ~= expectedRecordings || ...
+        numel(unique(string(M.Subject)+"_"+string(M.Condition))) ~= expectedRecordings || ...
+        any(~ismember(string(M.Condition),string(cfg.conds))) || ...
+        any(M.Label ~= double(string(M.Condition)=="hi"))
+    error('step13a:recordingIndex', ...
+        'Expected exactly two subjects with one lo and one hi recording each.');
+end
+
+windowSamples = round(cfg.siftWindowLengthSec*cfg.fs);
+stepSamples = round(cfg.siftWindowStepSec*cfg.fs);
+nAllWindows = floor((cfg.nSamples-windowSamples)/stepSamples)+1;
+if nAllWindows ~= 37
+    error('step13a:windowCount','Expected 37 windows; computed %d.',nAllWindows);
+end
+nSelectedWindows = 9;
+windowIndices = unique(round(linspace(1,nAllWindows,nSelectedWindows)));
+candidateOrders = 1:3;
+trainFraction = 0.80;
+nTrain = floor(trainFraction*windowSamples);
+nTest = windowSamples-nTrain;
+versions = {'A','B'};
+
+mwl_log('INFO',['Pilot ADMM OOS: subjects=%s windows=%s orders=%s ' ...
+    'train=%d test=%d; train-only normalization/detrend; no taper'], ...
+    strjoin(string(cfg.siftSubjectSubset),','), ...
+    mat2str(windowIndices),mat2str(candidateOrders),nTrain,nTest);
+
+nRows = height(M)*numel(versions)*numel(windowIndices)*numel(candidateOrders);
+Subject = zeros(nRows,1);
+Label = zeros(nRows,1);
+Condition = strings(nRows,1);
+FileName = strings(nRows,1);
+Version = strings(nRows,1);
+WindowIndex = zeros(nRows,1);
+WindowStartSample = zeros(nRows,1);
+ModelOrder = zeros(nRows,1);
+TrainSamples = zeros(nRows,1);
+TestSamples = zeros(nRows,1);
+Lambda = nan(nRows,1);
+NonzeroDirectedGroups = nan(nRows,1);
+TestNRMSE = nan(nRows,1);
+BaselineNRMSE = nan(nRows,1);
+RelativeImprovement = nan(nRows,1);
+Status = strings(nRows,1);
+ErrorMessage = strings(nRows,1);
+row = 0;
+nFail = 0;
+t0 = tic;
+
+for i = 1:height(M)
+    fname = char(string(M.FileName(i)));
+    preFile = fullfile(cfg.cacheDir,[erase(fname,'.txt') '.mat']);
+    mwl_require_file(preFile,'step3_preprocess');
+    D = load(preFile,'dataA','dataB');
+    if ~isfield(D,'dataA') || ~isfield(D,'dataB')
+        error('step13a:preprocCache','Preprocessing cache for %s lacks dataA/dataB.',fname);
+    end
+
+    for vi = 1:numel(versions)
+        versionName = versions{vi};
+        if strcmp(versionName,'A')
+            X = double(D.dataA);
+        else
+            X = double(D.dataB);
+        end
+        if ~isequal(size(X),[cfg.nChannels cfg.nSamples]) || any(~isfinite(X(:)))
+            error('step13a:preprocShape', ...
+                'Invalid %s/%s preprocessing data dimensions or values.',fname,versionName);
+        end
+
+        for wi = 1:numel(windowIndices)
+            windowIndex = windowIndices(wi);
+            startSample = 1+(windowIndex-1)*stepSamples;
+            rawWindow = X(:,startSample:startSample+windowSamples-1);
+            trainRaw = rawWindow(:,1:nTrain);
+            testRaw = rawWindow(:,nTrain+1:end);
+            [trainData,testData] = mwl_mvar_oos_prepare(trainRaw,testRaw);
+
+            for oi = 1:numel(candidateOrders)
+                p = candidateOrders(oi);
+                row = row+1;
+                Subject(row) = M.Subject(i);
+                Label(row) = M.Label(i);
+                Condition(row) = string(M.Condition(i));
+                FileName(row) = string(fname);
+                Version(row) = string(versionName);
+                WindowIndex(row) = windowIndex;
+                WindowStartSample(row) = startSample;
+                ModelOrder(row) = p;
+                TrainSamples(row) = nTrain;
+                TestSamples(row) = nTest;
+                Status(row) = "pending";
+
+                try
+                    lambda = mwl_mvar_admm_lambda(trainData,p,cfg.nChannels);
+                    [AR,~] = mvar_glADMM( ...
+                        'data',reshape(trainData,cfg.nChannels,nTrain,1), ...
+                        'morder',p, ...
+                        'admm_args',{'lambda',lambda});
+                    if ~isequal(size(AR),[cfg.nChannels cfg.nChannels*p]) || ...
+                            any(~isfinite(AR(:)))
+                        error('SIFT ADMM returned invalid VAR coefficients.');
+                    end
+                    score = mwl_mvar_oos_score(AR,trainData,testData);
+                    A3 = reshape(double(AR),cfg.nChannels,cfg.nChannels,p);
+                    groupNorm = sqrt(sum(A3.^2,3));
+                    edgeMask = ~eye(cfg.nChannels);
+                    threshold = max(groupNorm(:))*1e-8;
+                    nEdges = sum(groupNorm(edgeMask)>threshold);
+
+                    Lambda(row) = lambda;
+                    NonzeroDirectedGroups(row) = nEdges;
+                    TestNRMSE(row) = score.testNRMSE;
+                    BaselineNRMSE(row) = score.baselineNRMSE;
+                    RelativeImprovement(row) = score.relativeImprovement;
+                    Status(row) = "created";
+                catch ME
+                    Status(row) = "failed";
+                    ErrorMessage(row) = string(ME.message);
+                    nFail = nFail+1;
+                    mwl_log('ERROR','record=%s version=%s window=%d order=%d: %s', ...
+                        fname,versionName,windowIndex,p,ME.message);
+                end
+            end
+        end
+    end
+end
+
+T = table(Subject,Label,Condition,FileName,Version,WindowIndex,WindowStartSample, ...
+    ModelOrder,TrainSamples,TestSamples,Lambda,NonzeroDirectedGroups, ...
+    TestNRMSE,BaselineNRMSE,RelativeImprovement,Status,ErrorMessage);
+subsetToken = strjoin(string(cfg.siftSubjectSubset),'-');
+stem = sprintf('mvar_oos_admm_%s_s%s_w%d',cfg.tag,subsetToken,numel(windowIndices));
+rawFile = fullfile(cfg.resultsDir,[stem '.csv']);
+summaryOutFile = fullfile(cfg.resultsDir,[stem '_summary.csv']);
+writetable(T,rawFile);
+
+valid = T(T.Status=="created",:);
+if isempty(valid)
+    error('step13a:noValidFits','No valid ADMM holdout fits were produced. See %s.',rawFile);
+end
+[G,gOrder,gVersion,gCondition] = findgroups(valid.ModelOrder,valid.Version,valid.Condition);
+Summary = table(gOrder,gVersion,gCondition, ...
+    splitapply(@numel,valid.TestNRMSE,G), ...
+    splitapply(@mean,valid.TestNRMSE,G), ...
+    splitapply(@median,valid.TestNRMSE,G), ...
+    splitapply(@mean,valid.BaselineNRMSE,G), ...
+    splitapply(@mean,valid.RelativeImprovement,G), ...
+    splitapply(@mean,valid.Lambda,G), ...
+    splitapply(@mean,valid.NonzeroDirectedGroups,G), ...
+    'VariableNames',{'ModelOrder','Version','Condition','NumWindowFits', ...
+    'MeanTestNRMSE','MedianTestNRMSE','MeanBaselineNRMSE', ...
+    'MeanRelativeImprovement','MeanLambda','MeanNonzeroDirectedGroups'});
+writetable(Summary,summaryOutFile);
+
+mwl_log('INFO',['Step13a finished fits=%d failed=%d raw=%s summary=%s elapsed=%.1fmin'], ...
+    height(valid),nFail,rawFile,summaryOutFile,toc(t0)/60);
+if nFail > 0
+    error('step13a:failedFits','%d ADMM holdout fit(s) failed. See %s.',nFail,rawFile);
+end
+mwl_log('INFO','STEP 13a DONE');
+end
+
+function lambda = mwl_mvar_admm_lambda(trainData,modelOrder,nChannels)
+% Reproduce SIFT admm_gl's default 0.1*lambda_max heuristic on training data,
+% then pass that value explicitly so every fold's realized lambda is recorded.
+data = reshape(double(trainData),nChannels,size(trainData,2),1);
+[X,Y] = hlp_mkVarPredMatrix(data,modelOrder);
+A = blkdiageye(sparse(X),nChannels);
+b = hlp_vec(Y);
+Aty = A'*b;
+nGroups = nChannels^2;
+if mod(numel(Aty),nGroups) ~= 0
+    error('step13a:lambdaShape','Unexpected SIFT ADMM group-gradient dimensions.');
+end
+groupGradient = reshape(full(Aty),numel(Aty)/nGroups,nGroups);
+lambdaMax = max(sqrt(sum(abs(groupGradient).^2,1)));
+lambda = 0.1*lambdaMax;
+if ~isfinite(lambda) || lambda <= 0
+    error('step13a:lambdaValue','SIFT ADMM heuristic produced invalid lambda.');
+end
+end
