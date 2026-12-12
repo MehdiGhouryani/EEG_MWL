@@ -19,6 +19,7 @@
 - فرض‌های DWT/PSD و میانگین dDTF در هر باند مستند شده‌اند.
 
 ### Phase 2 — dDTF/SIFT
+- **کدنویسی شده:** Step13a pilot برای OOS prediction با Group Lasso ADMM؛ train-only normalization/detrending، candidate orders 1–3، ثبت lambda و primal/dual convergence diagnostics. این diagnostic جدا از paper protocol است.
 - **کدنویسی شده:** Step13 MVAR model-order selection، fit و validation.
 - **کدنویسی شده:** Step14 dDTF 2–45Hz و کنترل ابعاد 14×14×44×37.
 - **کدنویسی شده:** Step15 ساخت 37 ردیف پنجره‌ای شامل 770 Statistical+PSD و 980 Connectivity features.
@@ -34,11 +35,12 @@
 
 ### Phase 4 — اجرای واقعی و اعتبارسنجی
 1. اجرای `step1_env_test`, `run_selftest`, `smoke_test_v7`.
-2. نصب/تأیید نسخه‌ی SIFT و اجرای Step13 روی چند recording آزمایشی.
-3. بررسی parameter ratio، rank مؤثر، whiteness، consistency و stability.
-4. تأیید تعداد 37 پنجره، فرکانس‌ها و ابعاد dDTF.
-5. اجرای Steps15–16 و بررسی feature maps، AUC ranking و recording aggregation.
-6. رفع خطاها و ذخیره‌ی نتایج با tag/config ثابت.
+2. نصب/تأیید نسخه‌ی SIFT و اجرای Step13a روی دو subject؛ بررسی NRMSE، بهبود نسبت به baseline و همگرایی ADMM.
+3. اجرای Step13 روی چند recording آزمایشی.
+4. بررسی parameter ratio، rank مؤثر، whiteness، consistency و stability.
+5. تأیید تعداد 37 پنجره، فرکانس‌ها و ابعاد dDTF.
+6. اجرای Steps15–16 و بررسی feature maps، AUC ranking و recording aggregation.
+7. رفع خطاها و ذخیره‌ی نتایج با tag/config ثابت.
 
 ### Phase 5 — بازسازی کامل پروتکل مقاله
 1. اجرای 70/30 outer split؛ inner 7-fold فقط روی training set.
