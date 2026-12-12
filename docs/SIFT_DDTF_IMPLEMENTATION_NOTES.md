@@ -43,13 +43,16 @@ SIFT از Vieira-Morf و ARFIT پشتیبانی می‌کند؛ ARFIT باید �
 - **کدنویسی شده:** `step13_mvar_fit_validate.m` برای هر recording و هر دو نسخه A/B، SIFT CAT prep، انتخاب order با AIC، fit مدل با 6s/4s، و validation با whiteness/consistency/stability.
 - **کدنویسی شده:** `step14_dDTF_extract.m` برای استخراج dDTF در 2–45 Hz و کنترل ابعاد 14×14×44×37.
 - **کدنویسی شده:** `step15_connectivity_features.m` برای ساخت 37 نمونه در هر recording؛ شامل 770 ویژگی Statistical+PSD از `mwl_features` روی همان پنجره‌ها و 980 ویژگی Connectivity (5 باند × 196 row/column edge).
+- **کدنویسی شده:** `step16_paper_classify.m` برای چهار target مقاله/مقایسه در سه track (window-level، recording-level، subject-level)، با Top-30 انتخاب‌شده فقط روی train fold.
 - **فرض صریح Step15:** dDTF در هر باند با میانگین فرکانس‌های داخل باند تجمیع می‌شود؛ قطر ماتریس نگه داشته می‌شود؛ ترتیب edgeها column-major و با نام RowChannel/ColumnChannel ثبت می‌شود.
-- **هنوز اجرا نشده:** مراحل 13 تا 15 به SIFT 1.6 و MATLAB نیاز دارند و در محیط فعلی اجرا نشده‌اند؛ بنابراین API integration، model diagnostics و انطباق زمانی 37 پنجره هنوز runtime-validated نیستند.
+- **محدودیت Step16:** انتخاب فعلی از empirical univariate rank-AUC روی train fold استفاده می‌کند؛ این leakage-safe است، اما دقیقاً معادل AUC مبتنی بر 7-fold LDA در متن مقاله نیست. این قسمت باید در فاز بعدی با پروتکل LDA مقاله همسان شود.
+- **هنوز اجرا نشده:** مراحل 13 تا 16 به SIFT 1.6 و MATLAB نیاز دارند و در محیط فعلی اجرا نشده‌اند؛ بنابراین API integration، model diagnostics و Accuracy جدید هنوز runtime-validated نیستند.
 
 ## مراحل بعدی
-1. `step15_connectivity_features.m`: استخراج پنج باند از ماتریس‌های 14×14×44×37 و حفظ 37 پنجره به‌عنوان نمونه‌های جدا، با ثبت صریح فرض تجمیع فرکانسی.
-2. `step16_connectivity_select.m`: امتیازدهی AUC اتصال‌ها با LDA و انتخاب Top-30 در هر باند فقط در train fold.
-3. `step17_paper_classify.m`: بازسازی جدول‌های مقاله و مدل‌های هدف.
+1. اجرای Steps13–16 در MATLAB با SIFT 1.6 و اصلاح خطاهای واقعی.
+2. جایگزینی/مقایسه‌ی rank-AUC فعلی با 7-fold LDA-based AUC مطابق متن مقاله، درون train fold.
+3. پیاده‌سازی outer 70/30 paper-style برای پنجره‌ها و subject-safe split به‌عنوان track مستقل.
+4. nested model/feature selection و گزارش uncertainty در سطح subject.
 
 ## نکته‌ی مهم درباره‌ی داده‌ی کافی
 SIFT برای VAR با M کانال و order برابر p حداقل M²p داده‌نقطه لازم می‌داند و در عمل حدود 10 برابر آن را برای fit کم‌سوگیری پیشنهاد می‌کند. بنابراین 6s با 14 کانال ممکن است برای orderهای بالا کافی نباشد؛ SIFT باید sanity check نسبت پارامتر به داده و تعداد فرکانس‌های قابل‌برآورد را اجرا کند. اگر مدل با 6s/4s از diagnostics عبور نکند، نباید با نادیده گرفتن هشدارها دقت ظاهری تولید کنیم؛ باید علت را بررسی و انحراف از تنظیم مقاله را مستند کنیم.
