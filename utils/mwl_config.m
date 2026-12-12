@@ -54,13 +54,19 @@ cfg.siftMorderRange     = [1 20];       % search range; final order selected by 
 cfg.siftOrderCriterion  = 'aic';
 cfg.siftAlgorithm       = 'Vieira-Morf';
 cfg.siftTaper           = 'hamming';
+cfg.siftDetrendMethod   = 'linear';
+cfg.siftNormalizeMethods = {'time','ensemble'};
+cfg.siftDowndate        = true;
 cfg.siftDdtfMethod      = 'dDTF';       % distinct from dDTF08
+cfg.siftAbsvalsq        = true;        % squared modulus in SIFT connectivity output
 cfg.siftFreqs           = 2:45;
-cfg.siftTag = sprintf('%s_win%g_step%g_p%d-%d_%s_%s_%s_%s_%g-%gHz', ...
+normTag = strjoin(cfg.siftNormalizeMethods,'-');
+cfg.siftTag = sprintf('%s_win%g_step%g_p%d-%d_%s_%s_%s_%s_%s_down%d_%s_abs%d_%g-%gHz', ...
     cfg.tag, cfg.siftWindowLengthSec, cfg.siftWindowStepSec, ...
     cfg.siftMorderRange(1), cfg.siftMorderRange(2), ...
     cfg.siftAlgorithm, cfg.siftOrderCriterion, cfg.siftTaper, ...
-    cfg.siftDdtfMethod, min(cfg.siftFreqs), max(cfg.siftFreqs));
+    cfg.siftDetrendMethod, normTag, cfg.siftDowndate, ...
+    cfg.siftDdtfMethod, cfg.siftAbsvalsq, min(cfg.siftFreqs), max(cfg.siftFreqs));
 cfg.siftDir = fullfile(cfg.resultsDir, ['sift_' cfg.siftTag]);
 
 % classification
