@@ -11,7 +11,7 @@
 ## وضعیت پیاده‌سازی
 - **نسخه‌ی پایه v7:** Steps1–11 و 17 تابع مشترک در مخزن وجود دارند؛ `run_all.m` فقط Steps1–9 را اجرا می‌کند.
 - **Step12:** تحلیل حساسیت split در سطح recording در برابر subject.
-- **Step13a:** آزمایش pilot مستقل Group Lasso ADMM برای پیش‌بینی خارج از نمونه؛ دقیقاً دو subject، هر دو condition، نسخه‌های A/B، 9 پنجره‌ی انتخاب‌شده از 37 پنجره، Orderهای 1–3 و split زمانی 80/20. transform فقط روی train fit می‌شود؛ همگرایی primal/dual و پایداری companion matrix کنترل می‌شوند؛ این diagnostic AIC و fit نهایی Step13 را تغییر نمی‌دهد.
+- **Step13a:** آزمایش pilot مستقل Group Lasso ADMM برای پیش‌بینی خارج از نمونه؛ دقیقاً دو subject، هر دو condition، نسخه‌های A/B، 9 پنجره‌ی منتخبِ غیرهم‌پوشان از 37 پنجره، Orderهای 1–3 و split زمانی 80/20؛ پنجره‌ها درون recordingهای یکسان قرار دارند و تکرار مستقل recording-level نیستند. transform فقط روی train fit می‌شود؛ همگرایی primal/dual و پایداری companion matrix کنترل می‌شوند؛ این diagnostic فقط با config صریح Group Lasso (ADMM) و range برابر 1–3 اجرا می‌شود؛ AIC و fit نهایی Step13 را تغییر نمی‌دهد. Step3 ستون canonical `Condition` می‌نویسد و Step13/13a برای summaryهای قدیمی `Cond` را نیز می‌پذیرند.
 - **Step13:** SIFT MVAR model-order selection، fit و validation با whiteness/consistency/stability؛ دارای preflight نسبت پارامتر به داده، ثبت rank مؤثر و توقف Vieira-Morf در صورت ratio بالاتر از 1. ratio بالاتر از 0.1 همچنان هشدار کیفیت است؛ p=3 در پنجره 6s نسبت≈0.766 دارد و باید با Group Lasso ADMM مقایسه شود.
 - **Step14:** استخراج dDTF در 2–45 Hz و ذخیره‌ی 37 ماتریس 14×14 در هر recording/version.
 - **Step15:** ساخت ویژگی‌های 37 پنجره؛ 770 ویژگی Statistical+PSD و 980 ویژگی Connectivity.
