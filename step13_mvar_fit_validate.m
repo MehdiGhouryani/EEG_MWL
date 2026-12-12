@@ -1,0 +1,222 @@
+function step13_mvar_fit_validate()
+% Step 13: fit and validate time-varying MVAR models using SIFT 1.6.
+% Paper settings: sliding window = 6 s, step = 4 s (37 windows per 150 s recording).
+% Model order is selected by AIC from the configured range, then one order is
+% fixed as ceil(mean(AIC-optimal order across windows)) for the final fit.
+% Both preprocessing versions A and B are processed independently.
+cfg = setup_project(true);
+mwl_log('INIT', 'step13');
+
+required = {'pop_pre_prepData','pop_est_selModelOrder','pop_est_fitMVAR', ...
+    'pop_est_validateMVAR'};
+for k = 1:numel(required)
+    if isempty(which(required{k}))
+        error('step13:noSIFT', 'SIFT function not found: %s. Install SIFT 1.6.', required{k});
+    end
+end
+
+sumFile = fullfile(cfg.resultsDir, sprintf('preproc_summary_%s.csv', cfg.tag));
+mwl_require_file(sumFile, 'step3_preprocess');
+M = readtable(sumFile);
+if height(M) ~= cfg.nSubjects * numel(cfg.conds)
+    error('step13:recordings', 'Expected %d recordings, found %d.', ...
+        cfg.nSubjects * numel(cfg.conds), height(M));
+end
+if ~isfolder(cfg.siftDir), mkdir(cfg.siftDir); end
+
+n = height(M);
+versions = {'A','B'};
+nRuns = n * numel(versions);
+Subject = zeros(nRuns,1);
+Label = zeros(nRuns,1);
+Condition = strings(nRuns,1);
+FileName = strings(nRuns,1);
+Version = strings(nRuns,1);
+ModelOrder = nan(nRuns,1);
+NumWindows = zeros(nRuns,1);
+CacheFile = strings(nRuns,1);
+Status = strings(nRuns,1);
+row = 0;
+nNew = 0;
+nCached = 0;
+nFail = 0;
+t0 = tic;
+
+mwl_log('INFO', ['SIFT config=%s algorithm=%s window=%.1fs step=%.1fs ' ...
+    'orderRange=[%d %d] criterion=%s'], cfg.siftTag, cfg.siftAlgorithm, ...
+    cfg.siftWindowLengthSec, cfg.siftWindowStepSec, cfg.siftMorderRange(1), ...
+    cfg.siftMorderRange(2), cfg.siftOrderCriterion);
+
+for i = 1:n
+    fname = char(string(M.FileName(i)));
+    preFile = fullfile(cfg.cacheDir, [erase(fname, '.txt') '.mat']);
+    if ~isfile(preFile)
+        for v = 1:numel(versions)
+            row = row + 1;
+            [Subject,Label,Condition,FileName,Version,CacheFile,Status] = ...
+                set_row(Subject,Label,Condition,FileName,Version,CacheFile,Status, ...
+                row,M,i,versions{v},"missing_preproc","");
+        end
+        nFail = nFail + numel(versions);
+        mwl_log('ERROR', 'missing preprocessing cache for %s', fname);
+        continue
+    end
+
+    D = load(preFile, 'dataA', 'dataB');
+    src = dir(preFile);
+    for v = 1:numel(versions)
+        row = row + 1;
+        versionName = versions{v};
+        outFile = fullfile(cfg.siftDir, sprintf('%s_%s.mat', erase(fname,'.txt'), versionName));
+        CacheFile(row) = string(outFile);
+        [Subject,Label,Condition,FileName,Version,CacheFile,Status] = ...
+            set_row(Subject,Label,Condition,FileName,Version,CacheFile,Status, ...
+            row,M,i,versionName,"pending",outFile);
+
+        % Reuse only a complete cache created from the current preprocessing cache and SIFT config.
+        if isfile(outFile)
+            try
+                C = load(outFile, 'mwlSiftInfo');
+                if ~isfield(C, 'mwlSiftInfo') || ...
+                        ~strcmp(C.mwlSiftInfo.siftTag, cfg.siftTag) || ...
+                        ~strcmp(C.mwlSiftInfo.version, versionName) || ...
+                        C.mwlSiftInfo.sourceCacheDatenum < src.datenum || ...
+                        C.mwlSiftInfo.numWindows ~= 37
+                    error('stale or incomplete SIFT cache');
+                end
+                ModelOrder(row) = C.mwlSiftInfo.modelOrder;
+                NumWindows(row) = C.mwlSiftInfo.numWindows;
+                Status(row) = "cached";
+                nCached = nCached + 1;
+                continue
+            catch ME
+                mwl_log('WARN', 'SIFT cache invalid for %s/%s (%s); rebuilding', ...
+                    fname, versionName, ME.message);
+            end
+        end
+
+        try
+            if versionName == "A"
+                X = double(D.dataA);
+            else
+                X = double(D.dataB);
+            end
+            if size(X,1) ~= cfg.nChannels || size(X,2) ~= cfg.nSamples
+                error('expected %d x %d data, found %d x %d', ...
+                    cfg.nChannels, cfg.nSamples, size(X,1), size(X,2));
+            end
+
+            EEG = mwl_make_eeg(cfg, X);
+            EEG.times = (0:EEG.pnts-1) / cfg.fs * 1000; % EEGLAB time vector in ms
+            EEG.condition = char(string(M.Condition(i)));
+            EEG.setname = sprintf('%s_%s', erase(fname,'.txt'), versionName);
+
+            % Initialize SIFT's CAT structure; preserve the already-filtered/car-referenced EEG.
+            EEG = pop_pre_prepData(EEG, 'nogui', ...
+                'SignalType', 'Channels', 'DifferenceData', 0, ...
+                'Detrend', 0, 'NormalizeData', 0, 'verb', 1);
+
+            modelingApproach = {'Segmentation VAR', ...
+                'algorithm', {cfg.siftAlgorithm}, ...
+                'winStartIdx', [], ...
+                'winlen', cfg.siftWindowLengthSec, ...
+                'winstep', cfg.siftWindowStepSec, ...
+                'taperfcn', cfg.siftTaper, ...
+                'epochTimeLims', [], ...
+                'prctWinToSample', 100, ...
+                'normalize', {'method', {'time','ensemble'}}, ...
+                'detrend', {'method', 'linear'}, ...
+                'verb', 1};
+
+            EEG = pop_est_selModelOrder(EEG, 'nogui', ...
+                'modelingApproach', modelingApproach, ...
+                'morderRange', cfg.siftMorderRange, ...
+                'downdate', true, ...
+                'icselector', {cfg.siftOrderCriterion}, ...
+                'verb', 1);
+
+            if ~isfield(EEG.CAT, 'IC') || ~isfield(EEG.CAT.IC, cfg.siftOrderCriterion)
+                error('SIFT did not return the requested %s model-order criterion.', ...
+                    cfg.siftOrderCriterion);
+            end
+            orderByWindow = EEG.CAT.IC.(cfg.siftOrderCriterion).popt(:);
+            orderByWindow = orderByWindow(isfinite(orderByWindow));
+            if numel(orderByWindow) ~= 37
+                error('Expected 37 valid AIC window orders; received %d.', numel(orderByWindow));
+            end
+            modelOrder = ceil(mean(orderByWindow));
+            if modelOrder < cfg.siftMorderRange(1) || modelOrder > cfg.siftMorderRange(2)
+                error('Selected model order %d is outside the configured range.', modelOrder);
+            end
+
+            % Reuse the exact modeling configuration used during order selection.
+            fitCfg = EEG.CAT.configs.est_selModelOrder.modelingApproach;
+            EEG = pop_est_fitMVAR(EEG, 'nogui', fitCfg, ...
+                'ModelOrder', modelOrder, 'verb', 1);
+            EEG = pop_est_validateMVAR(EEG, 'nogui', ...
+                'checkWhiteness', true, 'checkConsistency', true, ...
+                'checkStability', true, 'verb', 1);
+
+            if ~isfield(EEG.CAT, 'MODEL') || isempty(EEG.CAT.MODEL) || ...
+                    ~isfield(EEG.CAT, 'VALIDATION')
+                error('SIFT did not return both MODEL and VALIDATION structures.');
+            end
+
+            mwlSiftInfo = struct( ...
+                'siftTag', cfg.siftTag, ...
+                'version', versionName, ...
+                'subject', M.Subject(i), ...
+                'label', M.Label(i), ...
+                'condition', char(string(M.Condition(i))), ...
+                'fileName', fname, ...
+                'sourceCache', preFile, ...
+                'sourceCacheDatenum', src.datenum, ...
+                'windowLengthSec', cfg.siftWindowLengthSec, ...
+                'windowStepSec', cfg.siftWindowStepSec, ...
+                'numWindows', numel(orderByWindow), ...
+                'modelOrderRange', cfg.siftMorderRange, ...
+                'orderCriterion', cfg.siftOrderCriterion, ...
+                'orderByWindow', orderByWindow, ...
+                'modelOrder', modelOrder, ...
+                'algorithm', cfg.siftAlgorithm, ...
+                'taper', cfg.siftTaper, ...
+                'frequencyRangeHz', [2 45], ...
+                'matlabVersion', version('-release'));
+            save(outFile, 'EEG', 'mwlSiftInfo', '-v7.3');
+
+            ModelOrder(row) = modelOrder;
+            NumWindows(row) = numel(orderByWindow);
+            Status(row) = "created";
+            nNew = nNew + 1;
+            mwl_log('INFO', 'record=%s version=%s order=%d windows=%d elapsed=%.1fmin', ...
+                fname, versionName, modelOrder, numel(orderByWindow), toc(t0)/60);
+        catch ME
+            Status(row) = "failed";
+            nFail = nFail + 1;
+            mwl_log('ERROR', 'record=%s version=%s where=%s msg=%s', ...
+                fname, versionName, mwl_err_where(ME), ME.message);
+        end
+    end
+end
+
+T = table(Subject, Condition, Label, FileName, Version, ModelOrder, NumWindows, CacheFile, Status);
+indexFile = fullfile(cfg.resultsDir, sprintf('sift_mvar_index_%s.csv', cfg.siftTag));
+writetable(T, indexFile);
+mwl_log('INFO', 'SIFT MVAR summary created=%d cached=%d failed=%d index=%s elapsed=%.1fmin', ...
+    nNew, nCached, nFail, indexFile, toc(t0)/60);
+if nFail > 0
+    error('step13:failed', '%d SIFT MVAR fit(s) failed. See the log and index CSV.', nFail);
+end
+mwl_log('INFO', 'STEP 13 DONE');
+end
+
+function [Subject,Label,Condition,FileName,Version,CacheFile,Status] = ...
+    set_row(Subject,Label,Condition,FileName,Version,CacheFile,Status,row,M,i,versionName,status,fileName)
+Subject(row) = M.Subject(i);
+Label(row) = M.Label(i);
+Condition(row) = string(M.Condition(i));
+FileName(row) = string(M.FileName(i));
+Version(row) = string(versionName);
+CacheFile(row) = string(fileName);
+Status(row) = string(status);
+end
