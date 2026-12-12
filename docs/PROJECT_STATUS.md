@@ -1,56 +1,88 @@
-# وضعیت مستند پروژه EEG_MWL
+# وضعیت پروژه EEG_MWL
+
+آخرین بازبینی ایستا: 2026-12-12  
+مخزن: https://github.com/MehdiGhouryani/EEG_MWL (branch: main)
 
 ## هدف
-بازتولید روش مقاله‌ی Hasan et al. (NCIM 2025) روی STEW و بررسی راه‌های افزایش واقعی Accuracy تا اعداد گزارش‌شده در مقاله؛ بدون مخلوط کردن ارزیابی paper-style با ارزیابی subject-independent.
+بازتولید مقاله‌ی Hasan et al. (NCIM 2025) روی STEW و بررسی افزایش واقعی Accuracy؛ بدون مخلوط کردن بازتولید paper-style با ارزیابی subject-independent.
 
-مرجع: https://doi.org/10.1109/NCIM65934.2025.11159948
+مرجع مقاله: https://doi.org/10.1109/NCIM65934.2025.11159948
 
-## وضعیت کد
-منبع اصلی کد: `EEG_MWL_Project_v7_matlab.zip` از آرشیو `EEG_MWL_Final.rar`.
+## وضعیت پیاده‌سازی
+- **نسخه‌ی پایه v7:** Steps1–11 و 17 تابع مشترک در مخزن وجود دارند؛ `run_all.m` فقط Steps1–9 را اجرا می‌کند.
+- **Step12:** تحلیل حساسیت split در سطح recording در برابر subject.
+- **Step13:** SIFT MVAR model-order selection، fit و validation با whiteness/consistency/stability؛ دارای preflight نسبت پارامتر به داده و ثبت rank مؤثر کانال‌ها.
+- **Step14:** استخراج dDTF در 2–45 Hz و ذخیره‌ی 37 ماتریس 14×14 در هر recording/version.
+- **Step15:** ساخت ویژگی‌های 37 پنجره؛ 770 ویژگی Statistical+PSD و 980 ویژگی Connectivity.
+- **Step16:** چهار target طبقه‌بندی؛ انتخاب Top-30 هر باند با inner 7-fold univariate LDA/AUC در outer-train؛ گزارش window-level و recording-level.
+- Steps12–16 خارج از `run_all.m` هستند و باید طبق `docs/RUN_GUIDE.md` جداگانه اجرا شوند.
 
-- مراحل 1 تا 9 در `run_all.m` اجرا می‌شوند.
-- مراحل 10 و 11 تشخیصی/اختیاری‌اند و در `run_all.m` نیستند.
-- `harness_run_v6.m` مراحل 10 و 11 را اجرا می‌کند؛ `harness_summarize_v6.m` خروجی‌ها را خلاصه می‌کند.
-- تمام 11 مرحله و 17 تابع اصلی نسخه v7 در مخزن قرار گرفته‌اند؛ Step12 برای حساسیت به split اضافه شده است؛ کد Steps13–16 برای SIFT MVAR fit/validation، استخراج dDTF، ساخت ویژگی‌های window-level و طبقه‌بندی با انتخاب Top-30 درون train fold اضافه شده، اما هنوز در MATLAB اجرا و تأیید نشده است. کدهای اصلی نسخه‌ی ZIP مرجع همسان‌سازی شده‌اند.
-- داده‌ی STEW، نصب EEGLAB و فایل‌های cache/نتایج MAT به مخزن وارد نمی‌شوند.
+**وضعیت اجرا:** هیچ‌یک از Steps12–16 در این محیط MATLAB/SIFT runtime-tested نشده‌اند. وجود کد به معنی اجرای موفق، تأیید API یا دستیابی به Accuracy جدید نیست. هیچ Accuracy جدیدی برای این مراحل ادعا نمی‌شود.
 
-## خط پایه‌ی موجود (از نتایج قبلی، نه اجرای جدید)
-STEW: 48 سوژه، 96 recording، 14 کانال، 128 Hz، 19,200 sample در هر recording.
+## خط پایه‌ی موجود — نتایج آرشیوی قبلی
+STEW: 48 سوژه، 96 recording، 14 کانال، 128 Hz، 19,200 نمونه در هر recording.
 
 | معیار | نسخه A | نسخه B |
 |---|---:|---:|
-| بهترین پیکربندی فعلی | all + SVM | all + LDA |
+| بهترین پیکربندی | all + SVM | all + LDA |
 | Accuracy بهترین پیکربندی | 76.875% | 75.000% |
 | میانگین 49 پیکربندی | 67.35% | 64.82% |
 
-مقایسه‌ی subject-level میانگین 7 feature set و 7 مدل: A=67.35%، B=64.82%، اختلاف B−A=−2.53 واحد درصد، 95% CI [−3.83, −1.26]، signrank p=0.000468. این اعداد، بازتولید تازه در محیط فعلی نیستند؛ از فایل‌های نتایج و لاگ‌های آرشیو استخراج شده‌اند.
+نزدیک‌ترین مسیر فعلی به هدف Statistical+PSD/Gamma/NN در v7:
+- A: 69.7917%
+- B: 70.0000%
 
-## فاصله‌ی مستقیم با عدد هدف
-- مقاله: Statistical+PSD / Gamma / NN = 93% (Precision 88%, Recall 100%, F1 93%).
-- نسخه‌ی v7 موجود، نزدیک‌ترین مجموعه‌ی فعلی gamma + NN: A=69.79% و B=70.00% در subject-wise CV.
-- بهترین نتیجه‌ی کلی v7 همچنان A/all/SVM=76.875% است؛ این با مسیر هدف gamma+NN یکسان نیست.
-- این مقایسه تقریبی است، چون هنوز همسانی دقیق تعریف ویژگی‌ها و split مقاله بازسازی نشده است. جزئیات در `results/baseline/paper_target_comparison.csv`.
+مقاله دو مسیر 93% گزارش می‌کند:
+- Statistical+PSD / Gamma / NN: 93%
+- Connectivity+Statistical / Theta / DT: 93%
 
-## مقاله و شکاف بازتولید
-چکیده‌ی مقاله 93% را برای Statistical+PSD / Gamma / NN گزارش می‌کند و همچنین 93% را برای Connectivity+Statistical / Theta ذکر می‌کند. dDTF با انتخاب 30 اتصال برتر در هر باند بخش مهم روش است. مخزن فعلی dDTF/SIFT را پیاده‌سازی نکرده است.
+این اعداد مقایسه‌ی مستقیم و هم‌پروتکل نیستند؛ نتایج baseline از CSV/log آرشیوی‌اند و اجرای مجدد محسوب نمی‌شوند. جزئیات در `results/baseline/`.
 
-مقاله از 7-fold CV سخن می‌گوید و در متن/نسخه‌ی در دسترس، رابطه‌ی دقیق 70/30 و 7-fold و subject-wise بودن split به‌طور کافی روشن نیست. بنابراین:
-- Track P: بازتولید paper-style با فرض‌های مستند و split مقاله، جداگانه برچسب‌گذاری شود.
-- Track S: ارزیابی subject-wise برای تعمیم به افراد دیده‌نشده حفظ شود.
-- این دو نتیجه نباید در یک جدول یا ادعای واحد ادغام شوند.
+## ریسک‌های علمی و فنی که باید پیش از تفسیر dDTF حل شوند
 
-## یافته‌های قبلی درباره‌ی ICA (موضوع فرعی، نه هدف اصلی افزایش دقت)
-- A بدون حذف Eye؛ B با ICA 0.5–45 Hz و ICLabel؛ C با ICA fit روی کپی 1–45 Hz.
-- Step10 log: B05 تعداد 118 IC حذف‌شده و C1 تعداد 197؛ تطابق شمارش با نتایج ذخیره‌شده به‌ترتیب 89/96 و 92/96 ضبط.
-- Step11 log: 44 سوژه از 48 سوژه در blink-free معتبر ماندند؛ gap B−A در blink-free برابر −1.04 با CI [−2.85, +0.85] و p=0.2502؛ gap اصلی روی همان 44 سوژه −2.63 و p=0.0014.
-- فایل `ic_profiles_1hz_asr0_eye050.csv` و MATهای مورد نیاز harness در آرشیو فعلی وجود ندارند؛ بنابراین اجرای `harness_summarize_v6` فقط با همین آرشیو ممکن نیست. لاگ step10 و فایل blinkfree موجودند.
+### 1. تعداد پارامترهای MVAR در پنجره‌ی 6 ثانیه
+برای 14 کانال و 128 Hz، هر پنجره 768 نمونه دارد. معیار preflight خود SIFT نسبت تعداد پارامترهای AR به داده را به‌صورت زیر محاسبه می‌کند:
 
-## محدودیت‌های اجرای فعلی
-MATLAB و Octave در محیط توسعه‌ی فعلی نصب نیستند. در نتیجه syntax/runtime test و اجرای end-to-end، از جمله Step12 و Steps13–16، در این محیط انجام نشده است. این مخزن تا اجرای موفق `step1_env_test` و `run_selftest` روی MATLAB کاربر، «اجراشده و تأییدشده» اعلام نمی‌شود.
+`ratio = (M^2 × p) / (windowSamples × trials)`
+
+برای M=14 و یک trial:
+- p=1: ratio ≈ 0.255
+- p=3: ratio ≈ 0.766
+- p=20: ratio ≈ 5.104
+
+در SIFT، برای روش unconstrained نسبت باید حداکثر 1 باشد و برای نتیجه‌ی بهتر کمتر از 0.1 توصیه می‌شود. بنابراین بازه‌ی فعلی 1–20 با Vieira-Morf یک فرض پرریسک است؛ preflight هشدار می‌دهد، اما این هشدار به‌تنهایی fit را معتبر نمی‌کند. باید regularization، order range و diagnostics با داده‌ی واقعی آزمایش شوند.
+
+### 2. Rank deficiency ناشی از Common Average Reference
+پیش‌پردازش A/B از CAR استفاده می‌کند. CAR در حالت معمول rank کانال‌ها را یک واحد کاهش می‌دهد؛ بنابراین 14 سیگنال مرجع‌گذاری‌شده ممکن است rank مؤثر 13 داشته باشند. Step13 این مقدار را ثبت و هشدار می‌دهد. پایداری تخمین 14-channel MVAR و تفسیر اتصالات جهت‌دار باید بررسی شود؛ نباید بدون آزمایش فرض کرد که مدل 14 متغیر مستقل دارد.
+
+### 3. فرض‌های بازتولید
+- Vieira-Morf، Hamming taper، detrend و normalization تنظیمات اجرایی فعلی‌اند؛ مقاله همه‌ی آن‌ها را مشخص نکرده است.
+- SIFT connectivity با `absvalsq=true` اجرا می‌شود؛ خروجی squared modulus است.
+- Step15 dDTF را با میانگین فرکانس‌های داخل هر باند خلاصه می‌کند؛ این یک فرض اجرایی است.
+- قطر ماتریس Connectivity ذخیره می‌شود، اما در انتخاب Top-30 حذف می‌شود.
+- Step16 انتخاب edge را با inner 7-fold univariate LDA/AUC در outer-train انجام می‌دهد. این روش از leakage جلوگیری می‌کند، ولی باید با متن کامل مقاله و واحد نمونه‌گیری classifier تطبیق داده شود.
+
+## پروتکل‌های ارزیابی
+- `window_7fold`: پنجره‌ها به‌صورت تصادفی تقسیم می‌شوند؛ پنجره‌های هم‌پوشان یک recording ممکن است در دو سمت split قرار بگیرند. فقط diagnostic/paper interpretation است.
+- `recording_grouped_7fold`: همه‌ی پنجره‌های یک recording در یک fold هستند؛ دو condition یک subject ممکن است جدا شوند.
+- `subject_grouped_7fold`: هر دو recording و تمام پنجره‌های subject در یک fold می‌مانند.
+- Step16 هم window metrics و هم majority-vote recording metrics را گزارش می‌کند. نام subject-grouped به split اشاره دارد؛ metric همچنان در سطح پنجره یا recording محاسبه می‌شود.
+- پروتکل outer 70/30 مقاله هنوز در Step16 پیاده‌سازی نشده است؛ ابهام 70/30 و 7-fold در `docs/PAPER_PROTOCOL_REPRODUCTION.md` ثبت شده است.
+
+## محدودیت‌های اجرا
+در محیط فعلی MATLAB و Octave نصب نیستند؛ SIFT/EEGLAB runtime نیز در دسترس نیست. بنابراین syntax/runtime execution، مدل‌های MVAR، dDTF، و Accuracy جدید تأیید نشده‌اند. برای تأیید واقعی باید `step1_env_test`، `run_selftest`، `smoke_test_v7` و سپس Steps12–16 در MATLAB/SIFT اجرا شوند.
 
 ## اولویت‌های بعدی
 1. اجرای MATLAB smoke/self-test و اصلاح خطاهای واقعی.
-2. پیاده‌سازی paper feature track: Statistical و PSD جداگانه و ترکیب آن‌ها؛ سپس gamma + NN.
-3. اضافه کردن SIFT/dDTF: MVAR validation، dDTF در پنجره‌های 6s/4s و انتخاب Top-30 در هر باند.
-4. Nested feature selection/model tuning در train fold.
-5. مقایسه‌ی جداگانه‌ی paper-style و subject-independent و گزارش uncertainty.
+2. اجرای SIFT preflight و آزمایش MVAR با rank و parameter-ratio گزارش‌شده؛ مقایسه‌ی estimatorهای regularized در برابر Vieira-Morf.
+3. تأیید ساختارهای validation و شکل/زمان‌بندی خروجی dDTF در SIFT نصب‌شده.
+4. اجرای Steps14–16 و بررسی ابعاد، feature maps، inner LDA AUC و recording aggregation.
+5. افزودن outer 70/30 paper-style و nested model tuning.
+6. گزارش جداگانه‌ی paper-style و subject-independent، همراه با uncertainty در سطح subject.
+
+## اسناد مرتبط
+- راهنمای اجرا: `docs/RUN_GUIDE.md`
+- پروتکل مقاله: `docs/PAPER_PROTOCOL_REPRODUCTION.md`
+- طرح SIFT/dDTF: `docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md`
+- نقشه‌ی راه: `docs/EXPERIMENT_ROADMAP.md`
+- ممیزی ایستا: `docs/STATIC_AUDIT.md`
