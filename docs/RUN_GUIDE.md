@@ -51,7 +51,20 @@ step14_dDTF_extract
 step15_connectivity_features
 step16_paper_classify
 ```
-Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند. Steps13–16 به SIFT 1.6 نیاز دارند و هنوز در MATLAB runtime تأیید نشده‌اند. Step13 قبل از fit، هشدار نسبت تعداد پارامتر به داده و rank کانال‌ها را ثبت می‌کند. برای Vieira-Morf، کنترل پیش از order selection انجام می‌شود: بازه‌ی پیش‌فرض 1–20 به‌علت ratio بالاتر از 1 در max order رد می‌شود و هیچ candidate نامعتبر برازش نمی‌شود. برای محدودکردن جست‌وجو به p≤3 (ratio≤1) پیش از اجرا بنویسید: `setenv('MWL_SIFT_MORDER_MAX','3')`. این مقدار یک حداقل شرط محاسباتی است، نه تضمین کیفیت؛ ratio همچنان از مقدار توصیه‌شده‌ی 0.1 بالاتر است. برای مسیر regularized می‌توانید `setenv('MWL_SIFT_ALGORITHM','Group Lasso (ADMM)')` را انتخاب کنید. برای مقایسه‌ی regularized می‌توان پیش از اجرای مراحل 13–16 در MATLAB نوشت: `setenv('MWL_SIFT_ALGORITHM','Group Lasso (ADMM)')`؛ این انتخاب cache جدا با tag متفاوت می‌سازد و مسیر بازتولید دقیق مقاله محسوب نمی‌شود. با 14 کانال، CAR می‌تواند rank را به 13 کاهش دهد و پنجره‌ی 6 ثانیه‌ای برای VAR بدون regularization محدودیت جدی دارد. اگر حتی یکی از 37 پنجره ناپایدار باشد، Step13 آن recording را fail می‌کند و Step14 متوقف می‌شود. تا بررسی هشدارهای parameter ratio و rank، خروجی dDTF را نتیجه‌ی علمی معتبر فرض نکنید.
+Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند. Steps13–16 به SIFT 1.6 نیاز دارند و هنوز در MATLAB runtime تأیید نشده‌اند. Step13 قبل از fit، هشدار نسبت تعداد پارامتر به داده و rank کانال‌ها را ثبت می‌کند. برای Vieira-Morf، کنترل پیش از order selection انجام می‌شود: بازه‌ی پیش‌فرض 1–20 به‌علت ratio بالاتر از 1 در max order رد می‌شود و هیچ candidate نامعتبر برازش نمی‌شود. برای محدودکردن جست‌وجو به p≤3 (ratio≤1) پیش از اجرا بنویسید: `setenv('MWL_SIFT_MORDER_MAX','3')`. این مقدار یک حداقل شرط محاسباتی است، نه تضمین کیفیت؛ ratio همچنان از مقدار توصیه‌شده‌ی 0.1 بالاتر است. برای مسیر regularized می‌توانید `setenv('MWL_SIFT_ALGORITHM','Group Lasso (ADMM)')` را انتخاب کنید. برای smoke test ابتدا فقط دو subject را پردازش کنید تا API، cache و خروجی‌های SIFT بررسی شوند:
+```matlab
+setenv('MWL_SIFT_SUBJECTS','1,2')
+setenv('MWL_SIFT_MORDER_MAX','3') % for unregularized Vieira-Morf
+step13_mvar_fit_validate
+step14_dDTF_extract
+step15_connectivity_features
+```
+این اجرا tag و cache جداگانه‌ی `smoke_s1-2` می‌سازد؛ Step16 عمداً اجرای subset را رد می‌کند. برای اجرای کامل، متغیرهای محیطی را پاک کنید و Steps13–15 را مجدداً روی کل cohort اجرا کنید:
+```matlab
+setenv('MWL_SIFT_SUBJECTS','')
+setenv('MWL_SIFT_MORDER_MAX','')
+```
+برای مقایسه‌ی regularized می‌توان پیش از اجرای مراحل SIFT نوشت: `setenv('MWL_SIFT_ALGORITHM','Group Lasso (ADMM)')`؛ این انتخاب cache جدا با tag متفاوت می‌سازد و مسیر بازتولید دقیق مقاله محسوب نمی‌شود. جست‌وجوی ADMM بدون downdate می‌تواند پرهزینه باشد؛ برای smoke test بازه‌ی Order را کوچک نگه دارید. با 14 کانال، CAR می‌تواند rank را به 13 کاهش دهد و پنجره‌ی 6 ثانیه‌ای برای VAR بدون regularization محدودیت جدی دارد. اگر حتی یکی از 37 پنجره ناپایدار باشد، Step13 آن recording را fail می‌کند و Step14 متوقف می‌شود. تا بررسی هشدارهای parameter ratio و rank، خروجی dDTF را نتیجه‌ی علمی معتبر فرض نکنید.
 
 یا برای Step10 و Step11:
 ```matlab
