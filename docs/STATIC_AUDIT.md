@@ -11,14 +11,14 @@ Date: 2026-12-12
 ## Hardening
 - `step3_preprocess` cacheهای ناقص را با `whos('-file',...)`، ابعاد و metadata رد می‌کند.
 - `mwl_features` برای پنجره‌های flat/near-zero مقدار finite تولید می‌کند و Step1 این حالت را تست می‌کند.
-- Step13 ساختار validation SIFT را از `PCstats.PC`, `stabilitystats.stability` و whiteness fields می‌خواند؛ parameter ratio و rank مؤثر را ثبت می‌کند.
-- Step14 metadata source، dimensions و `absvalsq=true` را کنترل می‌کند.
+- Step13 ساختار validation SIFT را از `PCstats.PC`, `stabilitystats.stability` و whiteness fields می‌خواند؛ parameter ratio و rank مؤثر را ثبت می‌کند؛ تعداد سوژه‌ها، یکتایی filename و تطبیق label/condition را پیش از fit اعتبارسنجی می‌کند.
+- Steps13–15 هویت cache را با subject، condition، filename و version تطبیق می‌دهند؛ Step14 علاوه بر آن dimensions، منبع MVAR و `absvalsq=true` را کنترل می‌کند.
 - Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره، recording و subject جدا هستند و metadata زمان پنجره/ترتیب edge کنترل می‌شود.
 - `mwl_make_folds` ورودی و تعداد گروه‌ها را اعتبارسنجی می‌کند؛ Step1 برای عدم نشت subject و توازن کلاس‌ها regression test دارد.
 
 ## Automated repository checks
 - GitHub Actions workflow در `.github/workflows/static-audit.yml`، `tools/audit_repo.py` را روی push/PR اجرا می‌کند.
-- Static repository contract checks در commit `e3732b8` موفق شدند (GitHub Actions: success). این تست‌ها window count، config، field contracts و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
+- Static repository contract checks در commit `32339fa` موفق شدند (GitHub Actions: success). این تست‌ها window count، config، field contracts، هویت cacheها و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
 
 ## مواردی که هنوز runtime-verified نیستند
 - MATLAB syntax/runtime.
@@ -28,10 +28,10 @@ Date: 2026-12-12
 - پایداری 14-channel MVAR با 6s windows در شرایط rank/parameter ratio فعلی.
 
 ## Methodological warnings
-- برای 14 کانال و 6 ثانیه، نسبت پارامتر به داده برای MVAR بدون regularization بالاست؛ SIFT preflight این هشدار را نشان می‌دهد.
+- برای 14 کانال و 6 ثانیه، p=3 نسبت≈0.766 دارد؛ این از حد سخت 1 عبور نمی‌کند اما حدود 7.7 برابر حد توصیه‌شده‌ی SIFT یعنی 0.1 است. Vieira-Morf باید فقط به‌عنوان حساسیت/مرجع بررسی شود و Group Lasso ADMM نیز مقایسه شود.
 - CAR می‌تواند rank مؤثر را به 13 کاهش دهد.
 - `absvalsq=true`، میانگین‌گیری dDTF در باند و model-fitting options فرض‌های مستند هستند.
-- Step16 split trackهای window-random، recording-grouped و subject-grouped را جدا نگه می‌دارد؛ subject-grouped به معنی subject-level aggregation metric نیست.
+- Step16 split trackهای window-random، recording-grouped و subject-grouped را جدا نگه می‌دارد؛ علاوه بر window/recording metrics، میانگین صحت recordingها برای هر subject را نیز جداگانه گزارش می‌کند.
 - outer 70/30 و hyperparameter tuning کامل هنوز باقی است.
 
 ## Conclusion
