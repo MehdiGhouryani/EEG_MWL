@@ -200,6 +200,22 @@ if ~(isfinite(score.testNRMSE) && isfinite(score.baselineNRMSE) && ...
         score.testNRMSE < score.baselineNRMSE && score.nTest == nTest)
     error('One-step-ahead VAR scoring failed its synthetic AR(1) positive control.');
 end
+
+% Non-symmetric VAR(2) control checks cross-channel orientation, lag-block
+% ordering and the multi-lag companion matrix (the diagonal AR(1) test cannot).
+A1multi = [0.45 0.12; -0.08 0.35];
+A2multi = [0.10 0.00; 0.04 0.08];
+AR2 = [A1multi A2multi];
+X2 = zeros(2,nTrain+nTest);
+X2(:,1:2) = randn(2,2);
+for t = 3:size(X2,2)
+    X2(:,t) = A1multi*X2(:,t-1) + A2multi*X2(:,t-2) + 0.5*randn(2,1);
+end
+score2 = mwl_mvar_oos_score(AR2,X2(:,1:nTrain),X2(:,nTrain+1:end));
+if ~(score2.testNRMSE < score2.baselineNRMSE && ...
+        mwl_mvar_spectral_radius(AR2) < 1)
+    error('Non-symmetric VAR(2) prediction/stability positive control failed.');
+end
 if abs(mwl_mvar_spectral_radius(A1)-0.65) > 1e-10 || ...
         mwl_mvar_spectral_radius(1.05*eye(2)) < 1
     error('VAR companion-matrix stability check failed its stable/unstable controls.');
