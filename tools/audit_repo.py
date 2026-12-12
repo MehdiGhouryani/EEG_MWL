@@ -55,7 +55,7 @@ step_samples = int(fs * step)
 n_windows = len(range(0, n_samples - win_samples + 1, step_samples))
 if n_windows != 37:
     fail(f"expected 37 sliding windows, got {n_windows}")
-for token in ["cfg.siftDetrendMethod", "cfg.siftNormalizeMethods", "cfg.siftDowndate", "cfg.siftAbsvalsq"]:
+for token in ["cfg.siftAlgorithm", "MWL_SIFT_ALGORITHM", "cfg.siftDetrendMethod", "cfg.siftNormalizeMethods", "cfg.siftDowndate", "cfg.siftAbsvalsq"]:
     if token not in cfg:
         fail(f"SIFT cache identity/config missing {token}")
 
@@ -69,6 +69,7 @@ for token in [
     "effectiveRank",
     "parameterRatio",
     "step13:unstableModel",
+    "mvar_glADMM",
 ]:
     if token not in step13:
         fail(f"Step13 missing required diagnostic contract: {token}")
