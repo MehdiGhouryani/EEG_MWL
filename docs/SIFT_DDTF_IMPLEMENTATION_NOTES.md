@@ -103,6 +103,8 @@ For each selected window, the first 80% of samples are the chronological trainin
 
 The raw CSV also records the preprocessing cache modification timestamp and SIFT configuration tag for traceability.
 
+The summary is now written even when no fit is scoreable. It reports attempts, ADMM convergence, stability, scored fits, unstable fits and failures separately; predictive metrics are computed only from converged, stable fits.
+
 Summary rows are grouped by subject, condition, preprocessing version and model order, so the two pilot subjects are not pooled into a single mean.
 
 The score is mean per-channel NRMSE on the held-out samples, normalized by training-segment channel standard deviation. A zero-prediction baseline is reported alongside it. Positive relative improvement means the fitted VAR predicts better than that baseline. Predictions are one-step-ahead and use observed previous test samples as lag inputs.
