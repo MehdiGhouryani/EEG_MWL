@@ -32,7 +32,7 @@ The local execution environment has neither MATLAB nor Octave installed. Static 
 - This script is intentionally not included in `run_all.m`; it is optional and has not been run in MATLAB.
 
 
-## Step13 dDTF windowing (new, not part of v7)
-- `step13_connectivity_windows.m` creates 37 outer windows per 150-second recording using a 6-second window and 4-second step, retaining both preprocessing versions A and B.
-- `mwl_segment_windows` is covered by the dependency-free `test_window_segmentation.m`.
-- MATLAB runtime execution and generation of the local window caches have not yet been performed.
+## SIFT design correction
+- The NCIM paper's 6s window and 4s step describe the sliding-window MVAR fit in SIFT, which produces the reported 37 dDTF matrices from a 150-second recording.
+- A separate manual segmentation stage was deliberately removed to avoid double-windowing before SIFT.
+- The next implementation stage is direct SIFT MVAR fit/validation on each continuous preprocessed recording; it is not yet present or runtime-tested.
