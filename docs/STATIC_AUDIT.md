@@ -3,8 +3,8 @@
 Date: 2026-12-12
 
 ## Repository inventory
-- مخزن در حال حاضر شامل 67 فایل tracked در tree بررسی‌شده است.
-- 35 فایل MATLAB از نسخه v7 مرجع (18 فایل ریشه + 17 helper در `utils/`) حفظ شده‌اند.
+- مخزن در حال حاضر شامل 73 فایل tracked است (46 فایل MATLAB: 24 فایل ریشه و 22 helper در `utils/`).
+- کدهای پایه‌ی v7 حفظ شده‌اند؛ مراحل تشخیصی و SIFT/dDTF به‌صورت افزایشی اضافه شده‌اند.
 - Steps12–16 و مستندات SIFT/پروتکل بعداً به آن اضافه شده‌اند.
 - `run_all.m` فقط Steps1–9 را اجرا می‌کند؛ Steps10–16 اختیاری/تشخیصی‌اند.
 
@@ -15,11 +15,11 @@ Date: 2026-12-12
 - Steps13–15 هویت cache را با subject، condition، filename و version تطبیق می‌دهند؛ Step14 علاوه بر آن dimensions، منبع MVAR و `absvalsq=true` را کنترل می‌کند.
 - Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره، recording و subject جدا هستند و metadata زمان پنجره/ترتیب edge کنترل می‌شود.
 - `mwl_make_folds` ورودی و تعداد گروه‌ها را اعتبارسنجی می‌کند؛ Step1 برای عدم نشت subject و توازن کلاس‌ها regression test دارد.
-- Step13a مسیر pilot دو-subject ADMM را با split زمانی 80/20 بررسی می‌کند؛ transform فقط از train تخمین زده می‌شود، score یک‌گام‌به‌جلو است و solver فقط در صورت برآورده‌شدن residualهای primal/dual و spectral radius کمتر از یک امتیاز می‌گیرد. Step1 نیز leakage helper، positive-control مصنوعی AR(1)، پایداری companion matrix و سازگاری summary قدیمی `Cond`/`Condition` را تست می‌کند.
+- Step13a مسیر pilot دو-subject ADMM را با split زمانی 80/20 بررسی می‌کند؛ transform فقط از train تخمین زده می‌شود، خطای preprocessing هر پنجره جداگانه ثبت می‌شود، نام خروجی به پیکربندی pilot وابسته است و Summary حتی در نبود fit معتبر نیز ساخته می‌شود. Summary تعداد تلاش‌ها، همگرایی، پایداری، fitهای امتیازدهی‌شده، موارد ناپایدار و شکست‌ها را جدا می‌کند؛ score یک‌گام‌به‌جلو است و solver فقط در صورت برآورده‌شدن residualهای primal/dual و spectral radius کمتر از یک امتیاز می‌گیرد. Step1 نیز leakage helper، positive-control مصنوعی AR(1)، VAR(2) غیرمتقارن برای کنترل جهت ضرایب و ترتیب lagها، پایداری companion matrix و سازگاری summary قدیمی `Cond`/`Condition` را تست می‌کند.
 
 ## Automated repository checks
 - GitHub Actions workflow در `.github/workflows/static-audit.yml`، `tools/audit_repo.py` را روی push/PR اجرا می‌کند.
-- Static repository contract checks در commit `22e1422` موفق شدند (GitHub Actions: success). این نسخه، قرارداد ستون Condition، سازگاری summary قدیمی و گزارش Step13a به تفکیک subject را نیز پوشش می‌دهد. این تست‌ها window count، config، field contracts، هویت cacheها، قرارداد Step13a و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
+- Static repository contract checks در آخرین commit بررسی‌شده‌ی `1edaec9` در حال اجرا هستند؛ commitهای پیشین `8d9af46` و `c9e8001` موفق شدند. CI فقط قراردادهای ایستا را اجرا می‌کند و MATLAB را اجرا نمی‌کند. این تست‌ها window count، config، field contracts، هویت cacheها، قرارداد Step13a و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
 
 ## مواردی که هنوز runtime-verified نیستند
 - MATLAB syntax/runtime.
