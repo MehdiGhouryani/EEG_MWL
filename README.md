@@ -35,9 +35,9 @@
 
 - Steps13–14 کد MVAR/dDTF با پنجره‌ی 6s/4s را دارند؛ Step15 ویژگی‌های 37 پنجره را می‌سازد؛ Step16 چهار target مقاله/مقایسه را در سه track ارزیابی می‌کند.
 - انتخاب اتصال در Step16 اکنون با inner 7-fold univariate LDA و AUC روی outer-train انجام می‌شود؛ test fold در انتخاب دخالت ندارد.
-- خروجی Step16 هم معیار window-level و هم majority-vote recording-level دارد. subject-grouped نام split است، نه اینکه 37 پنجره نمونه‌های مستقل باشند.
+- خروجی Step16 معیارهای window-level، majority-vote recording-level و subject-level را جداگانه گزارش می‌کند؛ subject accuracy میانگین صحت recordingهای هر فرد است و پراکندگی بین افراد نیز ثبت می‌شود.
 - هنوز 70/30 paper-style holdout و hyperparameter tuning کامل پیاده‌سازی نشده‌اند.
-- SIFT parameter-to-sample ratio و rank deficiency ناشی از CAR از ریسک‌های جدی مدل MVAR هستند و باید پیش از تفسیر Accuracy بررسی شوند.
+- SIFT parameter-to-sample ratio و rank deficiency ناشی از CAR از ریسک‌های جدی مدل MVAR هستند. Step13 اکنون پیش از order selection، بازه‌ی نامعتبر Vieira-Morf را رد می‌کند؛ برای 14 کانال و 6 ثانیه، max order تحت حد ratio≤1 برابر 3 است. هنوز runtime validation لازم است.
 
 مسیر بعدی: اجرای MATLAB/SIFT، رفع خطاهای واقعی، بررسی MVAR feasibility، بازسازی 70/30، و مقایسه‌ی جداگانه‌ی paper-style و subject-independent.
 
