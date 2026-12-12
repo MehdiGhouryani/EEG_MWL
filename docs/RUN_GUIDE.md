@@ -59,6 +59,8 @@ step13a_mvar_oos_order_validation
 
 Step3 در نسخه‌ی جدید ستون `Condition` را در summary می‌نویسد؛ برای سازگاری، Step13 و Step13a نام قدیمی `Cond` را نیز هنگام خواندن به `Condition` تبدیل می‌کنند.
 
+در فایل raw، زمان تغییر cache پیش‌پردازش (`PreprocCacheDatenum`) و شناسه‌ی تنظیمات SIFT (`SiftConfigTag`) نیز ثبت می‌شوند تا منبع داده و پیکربندی هر fit قابل ردیابی باشد.
+
 Summary این مرحله بر اساس Subject نیز گروه‌بندی می‌شود تا میانگین دو subject تفاوت عملکرد افراد را پنهان نکند.
 
 خروجی raw و summary با نام `mvar_oos_admm_*.csv` در `results/` ذخیره می‌شوند. در summary مقدار کمتر `MeanTestNRMSE` بهتر است؛ `MeanRelativeImprovement` مثبت یعنی بهتر از پیش‌بینی baseline صفر. اگر Order=3 بهترین نتیجه باشد، چون بالاترین Order آزموده‌شده است، دامنه باید در آزمایش بعدی گسترش یابد و نباید فوراً به‌عنوان Order بهینه انتخاب شود. این pilot را با تعداد دو subject فقط برای کنترل پیاده‌سازی/رفتار اولیه تفسیر کنید.
