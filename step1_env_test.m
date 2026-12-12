@@ -110,10 +110,12 @@ function t_classifiers(cfg)
 rng(1);
 y  = [zeros(30, 1); ones(30, 1)];
 X  = randn(60, 8) + y * 0.5;
+tr = [1:25 31:55];
+te = [26:30 56:60];
 for m = 1:numel(cfg.models)
-    yh = mwl_train_predict(cfg.models{m}, X(1:50, :), y(1:50), X(51:60, :));
-    if any(isnan(yh))
-        error('Model %s failed on a toy dataset.', cfg.models{m});
+    yh = mwl_train_predict(cfg.models{m}, X(tr, :), y(tr), X(te, :));
+    if numel(yh) ~= numel(te) || any(~isfinite(yh)) || any(~ismember(yh,[0 1]))
+        error('Model %s failed on a balanced two-class toy dataset.', cfg.models{m});
     end
 end
 end
