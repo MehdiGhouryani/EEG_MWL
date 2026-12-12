@@ -76,10 +76,16 @@ for i = 1:n
         % Reuse only a complete cache created from the current preprocessing cache and SIFT config.
         if isfile(outFile)
             try
+                vars = whos('-file', outFile);
+                names = {vars.name};
+                if ~all(ismember({'EEG','mwlSiftInfo'}, names))
+                    error('SIFT cache is missing EEG or metadata');
+                end
                 C = load(outFile, 'mwlSiftInfo');
-                if ~isfield(C, 'mwlSiftInfo') || ...
-                        ~strcmp(C.mwlSiftInfo.siftTag, cfg.siftTag) || ...
+                if ~strcmp(C.mwlSiftInfo.siftTag, cfg.siftTag) || ...
                         ~strcmp(C.mwlSiftInfo.version, versionName) || ...
+                        C.mwlSiftInfo.subject ~= M.Subject(i) || ...
+                        C.mwlSiftInfo.label ~= M.Label(i) || ...
                         C.mwlSiftInfo.sourceCacheDatenum < src.datenum || ...
                         C.mwlSiftInfo.numWindows ~= 37
                     error('stale or incomplete SIFT cache');
@@ -96,7 +102,7 @@ for i = 1:n
         end
 
         try
-            if versionName == "A"
+            if strcmp(versionName, 'A')
                 X = double(D.dataA);
             else
                 X = double(D.dataB);
