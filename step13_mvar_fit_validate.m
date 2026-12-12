@@ -21,6 +21,7 @@ end
 sumFile = fullfile(cfg.resultsDir, sprintf('preproc_summary_%s.csv', cfg.tag));
 mwl_require_file(sumFile, 'step3_preprocess');
 M = readtable(sumFile);
+M = mwl_normalize_preproc_summary(M,sumFile);
 if ~isempty(cfg.siftSubjectSubset)
     M = M(ismember(M.Subject,cfg.siftSubjectSubset),:);
     expectedRecordings = numel(cfg.siftSubjectSubset) * numel(cfg.conds);
