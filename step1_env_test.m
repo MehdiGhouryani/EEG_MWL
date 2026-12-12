@@ -19,6 +19,7 @@ tests = { ...
     'classifiers_code',   @t_classifiers; ...
     'subject_metrics',    @t_subject_metrics; ...
     'group_folds',        @t_group_folds; ...
+    'mvar_oos_helpers',   @t_mvar_oos_helpers; ...
     'misc_functions',     @t_misc ...
     };
 
@@ -151,6 +152,32 @@ for r = 1:size(folds,2)
             error('A subject-grouped fold does not contain both classes.');
         end
     end
+end
+end
+
+function t_mvar_oos_helpers(~)
+rng(17);
+nTrain = 600;
+nTest = 180;
+A1 = 0.65*eye(2);
+X = zeros(2,nTrain+nTest);
+X(:,1) = randn(2,1);
+for t = 2:size(X,2)
+    X(:,t) = A1*X(:,t-1) + 0.5*randn(2,1);
+end
+trainRaw = X(:,1:nTrain);
+testRaw = X(:,nTrain+1:end);
+[trainData,testData,meta] = mwl_mvar_oos_prepare(trainRaw,testRaw);
+[trainData2,~,meta2] = mwl_mvar_oos_prepare(trainRaw,testRaw+10*randn(size(testRaw)));
+if max(abs(trainData(:)-trainData2(:))) > 1e-12 || ...
+        max(abs(meta.normalizationMean-meta2.normalizationMean)) > 1e-12 || ...
+        max(abs(meta.normalizationScale-meta2.normalizationScale)) > 1e-12
+    error('OOS preprocessing used held-out samples to fit the training transform.');
+end
+score = mwl_mvar_oos_score(A1,trainData,testData);
+if ~(isfinite(score.testNRMSE) && isfinite(score.baselineNRMSE) && ...
+        score.testNRMSE < score.baselineNRMSE && score.nTest == nTest)
+    error('One-step-ahead VAR scoring failed its synthetic AR(1) positive control.');
 end
 end
 
