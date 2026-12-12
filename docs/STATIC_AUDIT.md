@@ -13,11 +13,12 @@ Date: 2026-12-12
 - `mwl_features` برای پنجره‌های flat/near-zero مقدار finite تولید می‌کند و Step1 این حالت را تست می‌کند.
 - Step13 ساختار validation SIFT را از `PCstats.PC`, `stabilitystats.stability` و whiteness fields می‌خواند؛ parameter ratio و rank مؤثر را ثبت می‌کند.
 - Step14 metadata source، dimensions و `absvalsq=true` را کنترل می‌کند.
-- Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره و recording جدا هستند.
+- Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره، recording و subject جدا هستند و metadata زمان پنجره/ترتیب edge کنترل می‌شود.
+- `mwl_make_folds` ورودی و تعداد گروه‌ها را اعتبارسنجی می‌کند؛ Step1 برای عدم نشت subject و توازن کلاس‌ها regression test دارد.
 
 ## Automated repository checks
 - GitHub Actions workflow در `.github/workflows/static-audit.yml`، `tools/audit_repo.py` را روی push/PR اجرا می‌کند.
-- Static repository contract checks در commit `d84b2ca` موفق شدند (GitHub Actions: success). این تست‌ها window count، config، field contracts و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
+- Static repository contract checks در commit `1c3a675` موفق شدند (GitHub Actions: success). این تست‌ها window count، config، field contracts و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
 
 ## مواردی که هنوز runtime-verified نیستند
 - MATLAB syntax/runtime.
