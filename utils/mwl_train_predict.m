@@ -1,16 +1,17 @@
 function yhat = mwl_train_predict(name, Xtr, ytr, Xte)
-% Z-score with training statistics, fit one model, predict test rows.
+% Z-score with training statistics, fit one model, predict the test rows.
+% Returns NaN predictions if fitting fails.
 yhat = nan(size(Xte, 1), 1);
 try
-    keep = std(Xtr, 0, 1) > 1e-10;
-    mu = mean(Xtr(:, keep), 1);
-    sd = std(Xtr(:, keep), 0, 1);
-    Xtr = (Xtr(:, keep) - mu) ./ sd;
-    Xte = (Xte(:, keep) - mu) ./ sd;
+    keep = std(Xtr, 0, 1) > 1e-10;               % drop constant columns
+    mu   = mean(Xtr(:, keep), 1);
+    sd   = std(Xtr(:, keep), 0, 1);
+    Xtr  = (Xtr(:, keep) - mu) ./ sd;
+    Xte  = (Xte(:, keep) - mu) ./ sd;
     switch name
-        case 'SVM'
+        case 'SVM'     % linear kernel
             mdl = fitcsvm(Xtr, ytr, 'KernelFunction', 'linear');
-        case 'NN'
+        case 'NN'      % two hidden layers of 10 units (bilayered preset)
             mdl = fitcnet(Xtr, ytr, 'LayerSizes', [10 10], ...
                 'Activations', 'relu', 'IterationLimit', 1000);
         case 'DT'
@@ -19,7 +20,7 @@ try
             mdl = fitcknn(Xtr, ytr, 'NumNeighbors', 5);
         case 'LDA'
             mdl = fitcdiscr(Xtr, ytr, 'DiscrimType', 'pseudoLinear');
-        case 'EL'
+        case 'EL'      % bagged trees
             mdl = fitcensemble(Xtr, ytr, 'Method', 'Bag', 'NumLearningCycles', 30);
         case 'NB'
             mdl = fitcnb(Xtr, ytr);
