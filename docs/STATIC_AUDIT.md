@@ -15,11 +15,11 @@ Date: 2026-12-12
 - Steps13–15 هویت cache را با subject، condition، filename و version تطبیق می‌دهند؛ Step14 علاوه بر آن dimensions، منبع MVAR و `absvalsq=true` را کنترل می‌کند.
 - Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره، recording و subject جدا هستند و metadata زمان پنجره/ترتیب edge کنترل می‌شود.
 - `mwl_make_folds` ورودی و تعداد گروه‌ها را اعتبارسنجی می‌کند؛ Step1 برای عدم نشت subject و توازن کلاس‌ها regression test دارد.
-- Step13a مسیر pilot دو-subject ADMM را با split زمانی 80/20 بررسی می‌کند؛ transform فقط از train تخمین زده می‌شود، score یک‌گام‌به‌جلو است و solver فقط در صورت برآورده‌شدن residualهای primal/dual امتیاز می‌گیرد. Step1 نیز leakage helper و positive-control مصنوعی AR(1) را تست می‌کند.
+- Step13a مسیر pilot دو-subject ADMM را با split زمانی 80/20 بررسی می‌کند؛ transform فقط از train تخمین زده می‌شود، score یک‌گام‌به‌جلو است و solver فقط در صورت برآورده‌شدن residualهای primal/dual و spectral radius کمتر از یک امتیاز می‌گیرد. Step1 نیز leakage helper و positive-control مصنوعی AR(1) را تست می‌کند.
 
 ## Automated repository checks
 - GitHub Actions workflow در `.github/workflows/static-audit.yml`، `tools/audit_repo.py` را روی push/PR اجرا می‌کند.
-- Static repository contract checks در commit `bbd4a8f` موفق شدند (GitHub Actions: success). این تست‌ها window count، config، field contracts، هویت cacheها، قرارداد Step13a و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
+- Static repository contract checks در commit `d38e95e` موفق شدند (GitHub Actions پس از اجرای commit تأیید می‌شود). این تست‌ها window count، config، field contracts، هویت cacheها، قرارداد Step13a و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
 
 ## مواردی که هنوز runtime-verified نیستند
 - MATLAB syntax/runtime.
