@@ -6,9 +6,9 @@
 
 ## وضعیت مهاجرت
 
-<badge>Phase 1 — Research baseline imported</badge>
+**Phase 1 — Research baseline and code migration in progress**
 
-این مرحله شامل تحلیل مقاله، ممیزی نتایج قبلی، نقشه‌ی راه و baseline summary است. **کد MATLAB نسخه‌ی قبلی هنوز به‌صورت فایل‌های مستقل به این مخزن منتقل نشده است**؛ انتقال کد و سپس اجرای مجدد/اصلاح آن مرحله‌ی بعدی است. جزئیات در [ARCHIVE_MANIFEST](docs/ARCHIVE_MANIFEST.md).
+تحلیل مقاله، ممیزی نتایج و نقشه‌ی راه منتقل شده‌اند. مهاجرت کد v7 آغاز شده و هسته‌ی تنظیمات، استخراج ویژگی، طبقه‌بندی و تقسیم subject-wise در ریشه و `utils/` قرار گرفته‌اند؛ سایر مراحل و توابع هنوز در حال انتقال‌اند. تا تکمیل مهاجرت، `run_all` هنوز یک pipeline قابل اجرا در این مخزن نیست. وضعیت دقیق در [MIGRATION_STATUS](docs/MIGRATION_STATUS.md).
 
 ## وضعیت علمی فعلی
 
