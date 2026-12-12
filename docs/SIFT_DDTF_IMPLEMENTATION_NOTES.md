@@ -1,61 +1,97 @@
-# طرح پیاده‌سازی dDTF با SIFT 1.6
+# پیاده‌سازی SIFT / MVAR / dDTF — یادداشت فنی
 
-## روش گزارش‌شده در مقاله‌ی NCIM 2025
-منبع: Hasan et al. (2025), DOI 10.1109/NCIM65934.2025.11159948؛ متن کامل عمومی ResearchGate.
+## آنچه از مقاله‌ی NCIM 2025 گزارش شده
+منبع: Hasan et al. (2025), DOI 10.1109/NCIM65934.2025.11159948.
 
-- 48 شرکت‌کننده و STEW با 14 کانال، 128 Hz، 150 ثانیه برای هر condition.
-- مقاله صریحاً می‌گوید پنجره‌ی 6 ثانیه با گام 4 ثانیه روی EEG لغزانده شده و برای هر recording تعداد 37 ماتریس dDTF با ابعاد 14×14 به دست آمده است.
-- با توجه به اینکه مقاله از SIFT 1.6 استفاده می‌کند و SIFT همین پارامترها را به‌عنوان sliding-window MVAR fit تعریف می‌کند، تفسیر اجرایی مناسب این است که 6s/4s به پارامترهای پنجره‌ی MVAR در SIFT داده شوند؛ **نباید ابتدا 37 قطعه را دستی ساخت و سپس دوباره یک sliding window داخلی روی هر قطعه اعمال کرد**.
-- باندها: delta 2–4، theta 4–8، alpha 8–13، beta 13–32، gamma 32–45 Hz.
-- برای هر اتصال جهت‌دار در هر باند، AUC بر اساس مقادیر dDTF محاسبه می‌شود؛ LDA با 7-fold CV برای امتیازدهی اتصال‌ها استفاده شده است.
-- 30 اتصال برتر در هر باند انتخاب می‌شود؛ در نتیجه 150 اتصال در Top-150.
-- نتایج جدول مقاله: Connectivity-only / Top-150 / SVM = 86%; Connectivity+PSD / Top-150 / Naive Bayes = 89.3%; Connectivity+Statistical / Theta / DT = 93%; Statistical+PSD / Gamma / NN = 93%.
-- مقاله می‌گوید طول پنجره با Variance-Ratio Test و مدل MVAR با residual whiteness، consistency، stability و AIC بررسی/انتخاب شده است؛ جزئیات اجرایی آزمون و محدوده‌ی order به‌طور کامل گزارش نشده‌اند.
+- STEW، 48 شرکت‌کننده، 14 کانال، 128 Hz و 150 ثانیه برای هر condition.
+- پنجره‌ی لغزان 6 ثانیه با گام 4 ثانیه؛ انتظار 37 ماتریس dDTF برای هر recording.
+- پنج باند: delta 2–4، theta 4–8، alpha 8–13، beta 13–32، gamma 32–45 Hz.
+- برای هر اتصال جهت‌دار و باند، AUC با LDA و 7-fold CV گزارش شده و 30 اتصال برتر در هر باند انتخاب می‌شوند.
+- هدف‌های گزارش‌شده: Connectivity/Top-150/SVM=86%; Connectivity+PSD/Top-150/NB=89.3%; Connectivity+Statistical/Theta/DT=93%; Statistical+PSD/Gamma/NN=93%.
+- مقاله به AIC، residual whiteness، consistency و stability اشاره می‌کند، اما همه‌ی جزئیات order، estimator، taper، normalization و variant dDTF را تعیین نمی‌کند.
 
-## SIFT: توابع رسمی و توالی کار
-مستندات رسمی EEGLAB/SIFT:
-- [Model fitting and validation](https://eeglab.org/plugins/SIFT/Chapter-5.4.-Model-Fitting-and-Validation.html)
-- [Connectivity estimation](https://eeglab.org/plugins/SIFT/Chapter-5.5.-Connectivity-Estimation.html)
-- [Function reference](https://eeglab.org/plugins/SIFT/Function-Reference.html)
+## تطبیق API با SIFT
+کد مخزن با ساختارهای API موجود در سورس رسمی SIFT تطبیق داده شده است؛ این تطبیق استاتیک است و جای نصب و اجرای نسخه‌ی دقیق مورد استفاده (SIFT 1.6) را نمی‌گیرد.
 
-توابع/فرمان‌های اصلی:
-- MVAR fit: `pop_est_fitMVAR` / `est_fitMVAR`
-- Validation: `pop_est_validateMVAR`
-- Connectivity: `pop_est_mvarConnectivity`
-- توابع پایین‌سطح مرتبط: `est_checkMVARParams`, `est_checkMVARWhiteness`, `est_checkMVARConsistency`, `est_checkMVARStability`, `est_MVARConnectivity`.
+- Model-order selection: `pop_est_selModelOrder` / `est_selModelOrder`
+- Fit: `pop_est_fitMVAR` / `est_fitMVAR`
+- Validation: `pop_est_validateMVAR` / `est_validateMVAR`
+- Connectivity: `pop_est_mvarConnectivity` / `est_mvarConnectivity`
+- SIFT در خروجی validation، `PCstats.PC` و `stabilitystats.stability` را به‌صورت ساختار نگه می‌دارد؛ Step13 اکنون همین فیلدها را می‌خواند، نه اینکه struct را مستقیماً به double تبدیل کند.
+- `est_mvarConnectivity`، `Conn.erWinCenterTimes` را بر حسب ثانیه نسبت به شروع epoch می‌دهد؛ Step15 زمان مرکز پنجره‌ها را با 3، 7، …، 147 ثانیه کنترل می‌کند.
+- SIFT خروجی connectivity را با ابعاد `channels × channels × frequencies × windows` ذخیره می‌کند.
 
-SIFT از Vieira-Morf و ARFIT پشتیبانی می‌کند؛ ARFIT باید جداگانه نصب شود. مستندات رسمی نمونه‌ی MVAR fitting را با `WindowLength` و `WindowStepSize` تعریف می‌کند و نمونه‌ی connectivity از `dDTF08` (full causal normalization) استفاده می‌کند. چون مقاله فقط dDTF می‌نویسد و variant را مشخص نمی‌کند، dDTF08 باید به‌عنوان فرض بازتولید ثبت شود، نه واقعیت قطعی مقاله.
+منابع فنی:
+- [SIFT model fitting and validation](https://eeglab.org/plugins/SIFT/Chapter-5.4.-Model-Fitting-and-Validation.html)
+- [SIFT connectivity estimation](https://eeglab.org/plugins/SIFT/Chapter-5.5.-Connectivity-Estimation.html)
+- [SIFT function reference](https://eeglab.org/plugins/SIFT/Function-Reference.html)
 
-نمونه‌ی رسمی SIFT با 0.4s/0.01s/ModelOrder=15 صرفاً مثال آموزشی است و **پارامتر مقاله‌ی NCIM نیست**. برای مقاله باید 6s/4s را به‌عنوان sliding-window تنظیم کرد و model order را با AIC و diagnostics داده‌ی واقعی تعیین کرد.
+## وضعیت کد در مخزن
 
-در پیاده‌سازی فعلی، موارد زیر فرض‌های اجرایی‌اند و مقاله آن‌ها را کامل مشخص نکرده است: Vieira-Morf، Hamming taper، detrend خطی، normalization زمانی و ensemble در مرحله‌ی model fitting، جست‌وجوی order از 1 تا 20، و تبدیل میانگین orderهای بهینه‌ی 37 پنجره به یک order ثابت برای fit نهایی. این موارد باید پس از اجرای SIFT و بررسی diagnostics حساسیت‌سنجی شوند.
+### Step13 — `step13_mvar_fit_validate.m`
+- هر recording و هر دو preprocessing version A/B را جداگانه پردازش می‌کند.
+- SIFT CAT preparation، AIC order selection، MVAR fit و validation با residual whiteness، consistency و stability.
+- خروجی cache شامل EEG/MVAR و metadata؛ index شامل subject، condition، version، order، تعداد پنجره و وضعیت است.
+- Step13 از SIFT `est_dispMVARParamCheck` استفاده می‌کند و rank مؤثر داده را ثبت می‌کند.
+- ساختار validation در metadata شامل نرخ whiteness، consistency و stability به‌صورت summary و آرایه‌های per-window نگهداری می‌شود.
 
-## ابهام‌های مقاله که باید پیش از پیاده‌سازی ثبت شوند
-1. مقاله می‌گوید 70% train / 30% test و نیز 7-fold CV، اما ترتیب/دامنه‌ی اعمال آن‌ها را روشن نمی‌کند.
-2. معلوم نیست 37 ماتریس dDTF هر recording چگونه به بردار ویژگی برای classifier تبدیل می‌شوند؛ احتمالاً هر پنجره یک نمونه است، اما متن دقیقاً واحد نمونه‌گیری classifier را روشن نمی‌کند.
-3. معلوم نیست قطر ماتریس (self-connections) هنگام رتبه‌بندی حذف می‌شود یا نه.
-4. مقاله می‌گوید 30 اتصال در هر باند انتخاب می‌شوند، اما دقیقاً روشن نیست انتخاب Top-30 درون هر train fold و بدون test leakage انجام شده است.
-5. جزئیات کامل MVAR order، algorithm، Variance-Ratio Test و variant دقیق dDTF در متن مقاله کافی نیست.
+### Step14 — `step14_dDTF_extract.m`
+- استخراج `dDTF` در فرکانس‌های 2:45 Hz.
+- ابعاد مورد انتظار: 14×14×44×37.
+- `absvalsq=true` به‌صورت صریح تنظیم شده است؛ بنابراین خروجی squared modulus است. مقاله variant دقیق و نحوه‌ی modulus را کامل مشخص نکرده و این تصمیم باید به‌عنوان فرض بازتولید گزارش شود.
+- cache با source MVAR، subject، label، version، method، ابعاد و تنظیم absvalsq اعتبارسنجی می‌شود.
 
-هر تصمیم در این موارد باید در Track P به‌عنوان فرض بازتولید ثبت شود، نه اینکه به مقاله نسبت داده شود.
+### Step15 — `step15_connectivity_features.m`
+- برای هر recording، 37 ردیف نمونه‌ی پنجره‌ای می‌سازد.
+- `Xstat`: 770 ویژگی Statistical+PSD از `mwl_features` روی همان پنجره‌های 6s/4s.
+- `Xconn`: 980 ویژگی Connectivity (5 باند × 14 × 14).
+- dDTF در هر باند با میانگین فرکانس‌های داخل آن باند تجمیع می‌شود؛ این فرض صریح اجرایی است.
+- قطر ماتریس در cache نگه داشته می‌شود، ولی Step16 هنگام انتخاب اتصال آن را حذف می‌کند.
+- جهت edgeها با RowChannel/ColumnChannel و ترتیب MATLAB column-major ذخیره می‌شود؛ معنای دقیق source/target باید با convention خروجی SIFT و متن مقاله تأیید شود.
 
-## وضعیت پیاده‌سازی در مخزن
-- **کدنویسی شده:** `step13_mvar_fit_validate.m` برای هر recording و هر دو نسخه A/B، SIFT CAT prep، انتخاب order با AIC، fit مدل با 6s/4s، و validation با whiteness/consistency/stability.
-- **کدنویسی شده:** `step14_dDTF_extract.m` برای استخراج dDTF در 2–45 Hz و کنترل ابعاد 14×14×44×37.
-- **کدنویسی شده:** `step15_connectivity_features.m` برای ساخت 37 نمونه در هر recording؛ شامل 770 ویژگی Statistical+PSD از `mwl_features` روی همان پنجره‌ها و 980 ویژگی Connectivity (5 باند × 196 row/column edge).
-- **کدنویسی شده:** `step16_paper_classify.m` برای چهار target مقاله/مقایسه در سه track (window-level، recording-level، subject-level)، با Top-30 انتخاب‌شده فقط روی train fold.
-- **فرض صریح Step15:** dDTF در هر باند با میانگین فرکانس‌های داخل باند تجمیع می‌شود؛ قطر ماتریس نگه داشته می‌شود؛ ترتیب edgeها column-major و با نام RowChannel/ColumnChannel ثبت می‌شود.
-- **محدودیت Step16:** انتخاب فعلی از empirical univariate rank-AUC روی train fold استفاده می‌کند؛ این leakage-safe است، اما دقیقاً معادل AUC مبتنی بر 7-fold LDA در متن مقاله نیست. این قسمت باید در فاز بعدی با پروتکل LDA مقاله همسان شود.
-- **هنوز اجرا نشده:** مراحل 13 تا 16 به SIFT 1.6 و MATLAB نیاز دارند و در محیط فعلی اجرا نشده‌اند؛ بنابراین API integration، model diagnostics و Accuracy جدید هنوز runtime-validated نیستند.
+### Step16 — `step16_paper_classify.m`
+- چهار target: Gamma Statistical+PSD/NN؛ Theta Connectivity+Statistical/DT؛ Connectivity Top-150/SVM؛ Connectivity+PSD Top-150/NB.
+- سه track: random window، recording-grouped و subject-grouped 7-fold.
+- انتخاب Top-30 هر باند با inner 7-fold univariate LDA score و AUC انجام می‌شود؛ تمام inner folds فقط از outer-training rows ساخته می‌شوند.
+- edge ranking برای هر band/outer fold یک‌بار محاسبه و بین targetهای مرتبط reuse می‌شود.
+- خروجی هم window metrics و هم recording metrics پس از majority vote را گزارش می‌کند.
+- مدل‌های طبقه‌بندی از تنظیمات ثابت `mwl_train_predict` استفاده می‌کنند؛ hyperparameter tuning کامل و outer 70/30 holdout هنوز اضافه نشده‌اند.
 
-## مراحل بعدی
-1. اجرای Steps13–16 در MATLAB با SIFT 1.6 و اصلاح خطاهای واقعی.
-2. جایگزینی/مقایسه‌ی rank-AUC فعلی با 7-fold LDA-based AUC مطابق متن مقاله، درون train fold.
-3. پیاده‌سازی outer 70/30 paper-style برای پنجره‌ها و subject-safe split به‌عنوان track مستقل.
-4. nested model/feature selection و گزارش uncertainty در سطح subject.
+## ریسک بحرانی: کفایت داده برای MVAR
 
-## نکته‌ی مهم درباره‌ی داده‌ی کافی
-SIFT برای VAR با M کانال و order برابر p حداقل M²p داده‌نقطه لازم می‌داند و در عمل حدود 10 برابر آن را برای fit کم‌سوگیری پیشنهاد می‌کند. بنابراین 6s با 14 کانال ممکن است برای orderهای بالا کافی نباشد؛ SIFT باید sanity check نسبت پارامتر به داده و تعداد فرکانس‌های قابل‌برآورد را اجرا کند. اگر مدل با 6s/4s از diagnostics عبور نکند، نباید با نادیده گرفتن هشدارها دقت ظاهری تولید کنیم؛ باید علت را بررسی و انحراف از تنظیم مقاله را مستند کنیم.
+SIFT در `est_checkMVARParams` نسبت تعداد پارامترهای AR به داده را این‌گونه محاسبه می‌کند:
+
+`ratio = M^2 × p / (windowSamples × trials)`
+
+برای 14 کانال، 128 Hz و پنجره‌ی 6 ثانیه:
+- تعداد نمونه در پنجره: 768
+- p=1: ratio ≈ 0.255
+- p=3: ratio ≈ 0.766
+- p=20: ratio ≈ 5.104
+
+طبق خود SIFT، برای estimator بدون regularization نسبت باید حداکثر 1 باشد و کمتر از 0.1 برای نتایج بهتر توصیه می‌شود. بنابراین بازه‌ی فعلی 1–20 با Vieira-Morf یک فرض پرریسک است. Step13 هشدار preflight را ثبت می‌کند، اما هشدار به‌تنهایی اثبات نمی‌کند که مدل قابل اعتماد است. پیش از هر نتیجه‌ی علمی باید order range و estimatorهای regularized نیز آزمایش شوند.
+
+## ریسک بحرانی دوم: rank ناشی از CAR
+پیش‌پردازش v7 از common average reference استفاده می‌کند؛ در حالت ایده‌آل این transform rank را یک واحد کم می‌کند. در نتیجه 14 کانال ممکن است فقط 13 درجه‌ی آزادی مستقل داشته باشند. Step13 rank مؤثر را ثبت می‌کند، اما فعلاً مدل 14-channel را بدون projection تغییر‌یافته نگه می‌دارد تا انطباق 14 کانال با مقاله از دست نرود. پایداری و شناسایی‌پذیری مدل باید در اجرای واقعی بررسی شود.
+
+## فرض‌هایی که مقاله کامل مشخص نکرده است
+1. Vieira-Morf algorithm.
+2. Hamming taper.
+3. detrend خطی و normalization زمانی/ensemble در SIFT modeling.
+4. جست‌وجوی model order در بازه‌ی 1–20 و تبدیل میانگین AIC-optimal orderهای پنجره‌ای به یک order ثابت برای fit نهایی.
+5. `absvalsq=true` در dDTF.
+6. میانگین‌گیری فرکانسی داخل هر باند در Step15.
+7. واحد نمونه‌گیری classifier برای 37 پنجره و ترتیب دقیق 70/30 با 7-fold.
+
+این موارد فرض اجرایی‌اند و نباید به مقاله نسبت داده شوند.
+
+## مواردی که هنوز باید انجام شوند
+1. اجرای Steps13–16 روی MATLAB و SIFT 1.6 نصب‌شده و رفع هر خطای واقعی API/runtime.
+2. بررسی خروجی preflight، rank مؤثر، whiteness، consistency و stability برای تمام recordingها.
+3. مقایسه‌ی Vieira-Morf با یک estimator regularized در چارچوب پارامترهای قابل دفاع.
+4. تطبیق معنای جهت edge با SIFT.
+5. پیاده‌سازی outer 70/30 paper-style و nested tuning؛ حفظ subject-grouped benchmark مستقل.
+6. ثبت Accuracy فقط پس از اجرای موفق و ذخیره‌ی فایل‌های خروجی واقعی.
 
 ## اصل جلوگیری از نشت
-AUC/LDA و Top-30 باید فقط روی train data هر fold fit شوند. Test label یا dDTF test نباید در انتخاب اتصال‌ها دخالت کند. اگر مقاله selection را global انجام داده باشد، آن روش فقط در یک replication track جدا و با هشدار leakage گزارش شود.
+Top-30 selection و هرگونه scaling/tuning باید فقط روی outer training set انجام شود. در Step16، inner 7-fold LDA-AUC روی outer-train اجرا می‌شود؛ outer-test تنها برای پیش‌بینی نهایی استفاده می‌شود. Track window-random عمداً به‌عنوان diagnostic جدا باقی می‌ماند و نباید به‌عنوان subject-independent گزارش شود.
