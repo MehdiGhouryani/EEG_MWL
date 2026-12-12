@@ -53,6 +53,8 @@ for v = 1:numel(vers)
                     cols = rankIdx(1:cfg.topK);
                 end
                 for m = 1:nM
+                    % Same seed for corresponding A/B fits; splits and model randomness are paired.
+                    rng(cfg.seed + 10000*r + 1000*k + 100*s + m,'twister');
                     yhat(te, s, m, r) = mwl_train_predict(cfg.models{m}, ...
                         F(tr, cols), y(tr), F(te, cols));
                 end
