@@ -1,8 +1,13 @@
 function cfg = mwl_config()
 % Central project settings. Edit values here only.
-cfg.dataset = getenv('MWL_DATASET');
-if isempty(cfg.dataset), cfg.dataset = 'STEW'; end
 
+% dataset: STEW = real data; SYNTH = synthetic data used by run_selftest.m
+cfg.dataset = getenv('MWL_DATASET');
+if isempty(cfg.dataset)
+    cfg.dataset = 'STEW';
+end
+
+% paths
 cfg.root      = fileparts(fileparts(mfilename('fullpath')));
 cfg.eeglabDir = fullfile(cfg.root, 'eeglab');
 cfg.dataDir   = fullfile(cfg.root, 'data', cfg.dataset);
@@ -14,6 +19,7 @@ end
 cfg.logDir = fullfile(cfg.resultsDir, 'logs');
 cfg.figDir = fullfile(cfg.resultsDir, 'figures');
 
+% recordings (STEW): lo = low MWL (label 0), hi = high MWL (label 1)
 cfg.fs        = 128;
 cfg.nSamples  = 150 * cfg.fs;
 cfg.nSubjects = 48;
@@ -21,29 +27,33 @@ cfg.conds     = {'lo', 'hi'};
 cfg.chanNames = {'AF3','F7','F3','FC5','T7','P7','O1','O2','P8','T8','FC6','F4','F8','AF4'};
 cfg.nChannels = numel(cfg.chanNames);
 
-cfg.filterHz  = [0.5 45];
-cfg.useASR    = false;
-cfg.asrBurst  = 20;
-cfg.nIC       = cfg.nChannels - 1;
-cfg.eyeThresh = 0.5;
+% preprocessing
+cfg.filterHz  = [0.5 45];            % FIR band-pass (Hz)
+cfg.useASR    = false;               % false keeps eye blinks in version A
+cfg.asrBurst  = 20;                  % ASR burst criterion (used if useASR)
+cfg.nIC       = cfg.nChannels - 1;   % common average reference lowers rank by 1
+cfg.eyeThresh = 0.5;                 % ICLabel P(Eye) threshold for removal
 cfg.seed      = 1;
-cfg.icaHighpassHz = 1;
+cfg.icaHighpassHz = 1;               % high-pass of the ICA fit copy in step9 (1-2 Hz is common)
 cfg.tag       = sprintf('asr%d_eye%03d', cfg.useASR, round(100 * cfg.eyeThresh));
 cfg.cacheDir  = fullfile(cfg.resultsDir, ['preproc_' cfg.tag]);
 
+% features (DWT db4, 4 levels: A4=delta, D4=theta, D3=alpha, D2=beta, D1=gamma)
 cfg.bandNames   = {'delta','theta','alpha','beta','gamma'};
-cfg.bandEdgesHz = [2 4; 4 8; 8 13; 13 32; 32 45];
+cfg.bandEdgesHz = [2 4; 4 8; 8 13; 13 32; 32 45];   % PSD integration bands
 cfg.featNames   = {'mean','std','var','kurt','skew','hjAct','hjMob','hjComp', ...
                    'specEnt','diffEnt','psd'};
 cfg.nFeat       = numel(cfg.featNames);
-cfg.welchWin    = 256;
-cfg.welchOvlp   = 128;
+cfg.welchWin    = 256;               % Welch window (samples)
+cfg.welchOvlp   = 128;               % Welch overlap (samples)
 
+% classification
 cfg.models = {'SVM','NN','DT','KNN','LDA','EL','NB'};
-cfg.nFold  = 7;
-cfg.nRep   = 5;
-cfg.topK   = 150;
+cfg.nFold  = 7;                      % subject-wise folds
+cfg.nRep   = 5;                      % repeats of the k-fold split
+cfg.topK   = 150;                    % size of the top-K feature set
 
+% small setup for the synthetic self-test
 if strcmp(cfg.dataset, 'SYNTH')
     cfg.nSubjects = 12;
     cfg.nSamples  = 30 * cfg.fs;
