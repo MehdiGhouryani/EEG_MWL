@@ -110,6 +110,11 @@ for token in [
     "ADMMConverged",
     "PrimalResidual",
     "DualResidual",
+    "MeanADMMIterations",
+    "MaxADMMIterations",
+    "Rho(row)",
+    "Alpha(row)",
+    "MaxIterations(row)",
     "designMatrixBlockSize",
     "exactly two subjects",
 ]:
