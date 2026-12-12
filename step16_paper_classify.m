@@ -101,9 +101,6 @@ for v = 1:numel(versions)
                             'Model %s failed for %s/%s repeat %d fold %d; refusing to report partial metrics.', ...
                             target.model,track,target.name,r,k);
                     end
-                    yhat = get_or_create_prediction_buffer(nRows);
-                    yhat(te) = pred;
-
                     % Store predictions in a per-target buffer indexed by repeat/fold.
                     predictionKey = sprintf('%s_%s_%s_%d',ver,track,target.name,r);
                     if ~exist('predictionBuffers','var')
@@ -179,12 +176,6 @@ writetable(summary,sumFile);
 writetable(selections,selFile);
 mwl_log('INFO','saved raw=%s summary=%s selected_edges=%s',rawFile,sumFile,selFile);
 mwl_log('INFO','STEP 16 DONE');
-end
-
-function yhat = get_or_create_prediction_buffer(n)
-% Kept as a tiny local helper to avoid accidentally carrying predictions
-% from a previous repeat.
-yhat = nan(n,1); %#ok<NASGU>
 end
 
 function [Xconn,Xstat,y,subject,recordId,edgeMap] = load_version_features(M,versionName,cfg)
