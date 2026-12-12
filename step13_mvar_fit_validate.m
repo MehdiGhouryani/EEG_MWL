@@ -9,9 +9,12 @@ mwl_log('INIT', 'step13');
 
 required = {'pop_pre_prepData','pop_est_selModelOrder','pop_est_fitMVAR', ...
     'pop_est_validateMVAR','est_dispMVARParamCheck'};
+if strcmpi(cfg.siftAlgorithm,'Group Lasso (ADMM)')
+    required = [required, {'mvar_glADMM','admm_gl'}];
+end
 for k = 1:numel(required)
     if isempty(which(required{k}))
-        error('step13:noSIFT', 'SIFT function not found: %s. Install SIFT 1.6.', required{k});
+        error('step13:noSIFT', 'Required SIFT function not found: %s. Install a compatible SIFT release.', required{k});
     end
 end
 
