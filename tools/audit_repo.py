@@ -11,6 +11,9 @@ REQUIRED = [
     "run_all.m",
     "step1_env_test.m",
     "step13_mvar_fit_validate.m",
+    "step13a_mvar_oos_order_validation.m",
+    "utils/mwl_mvar_oos_prepare.m",
+    "utils/mwl_mvar_oos_score.m",
     "step14_dDTF_extract.m",
     "step15_connectivity_features.m",
     "step16_paper_classify.m",
@@ -91,6 +94,33 @@ for token in [
 ]:
     if token not in step13:
         fail(f"Step13 missing required diagnostic contract: {token}")
+
+# Leakage-safe pilot MVAR order validation contract.
+step13a = read("step13a_mvar_oos_order_validation.m")
+for token in [
+    "mvar_glADMM",
+    "candidateOrders = 1:3",
+    "trainFraction = 0.80",
+    "nSelectedWindows = 9",
+    "mwl_mvar_oos_prepare",
+    "mwl_mvar_oos_score",
+    "mwl_mvar_admm_lambda",
+    "lambdaMax",
+    "admm_args",
+    "exactly two subjects",
+]:
+    if token not in step13a:
+        fail(f"Step13a missing OOS validation contract: {token}")
+prepare = read("utils/mwl_mvar_oos_prepare.m")
+for token in ["trainMean = mean(trainRaw,2)", "trainScale = std(trainRaw,0,2)", "designTrain \\ trainZ'", "testZ"]:
+    if token not in prepare:
+        fail(f"OOS preprocessing missing train-only transform: {token}")
+score = read("utils/mwl_mvar_oos_score.m")
+for token in ["one-step-ahead", "coefficientBlock", "testNRMSE", "baselineNRMSE"]:
+    if token not in score:
+        fail(f"OOS score helper missing prediction contract: {token}")
+if "mvar_oos_helpers" not in read("step1_env_test.m") or "OOS preprocessing used held-out samples" not in read("step1_env_test.m"):
+    fail("Step1 must test OOS preprocessing leakage and synthetic AR prediction.")
 
 # dDTF output contract and explicit squared-modulus convention.
 step14 = read("step14_dDTF_extract.m")
