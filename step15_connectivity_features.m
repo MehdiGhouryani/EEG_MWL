@@ -66,7 +66,8 @@ for i = 1:n
         try
             vars = whos('-file', outFile);
             names = {vars.name};
-            if ~all(ismember({'X','windowMeta','edgeMap','featureNames','mwlConnectivityInfo'}, names))
+            if ~all(ismember({'Xconn','Xstat','windowMeta','edgeMap','featureNamesConn', ...
+                    'featureNamesStat','mwlConnectivityInfo'}, names))
                 error('connectivity feature cache missing required variables');
             end
             C = load(outFile, 'mwlConnectivityInfo');
@@ -105,7 +106,37 @@ for i = 1:n
             error('dDTF must be real and finite.');
         end
 
-        X = zeros(nWindowsExpected, nFeatures, 'single');
+        % Match the SIFT MVAR window centers with the same 6 s / 4 s
+        % segments for the v7 statistical + PSD feature calculation.
+        winSamples = round(cfg.siftWindowLengthSec * cfg.fs);
+        stepSamples = round(cfg.siftWindowStepSec * cfg.fs);
+        starts = 1:stepSamples:(cfg.nSamples - winSamples + 1);
+        if numel(starts) ~= nWindowsExpected
+            error('Expected %d analysis windows, found %d.', nWindowsExpected, numel(starts));
+        end
+        expectedCentersSec = ((starts - 1) + winSamples/2) / cfg.fs;
+        if max(abs(double(D.windowTimes(:)) - expectedCentersSec(:))) > 1e-6
+            error('SIFT window centers do not match the expected 6 s / 4 s sample windows.');
+        end
+
+        preFile = fullfile(cfg.cacheDir, [erase(char(FileName(i)), '.txt') '.mat']);
+        if ~isfile(preFile), error('Missing preprocessing cache: %s', preFile); end
+        P = load(preFile, 'dataA', 'dataB');
+        if strcmp(char(Version(i)), 'A')
+            rawWindowData = double(P.dataA);
+        else
+            rawWindowData = double(P.dataB);
+        end
+        if size(rawWindowData,1) ~= nCh || size(rawWindowData,2) ~= cfg.nSamples
+            error('Preprocessed EEG has unexpected dimensions for %s.', char(FileName(i)));
+        end
+
+        Xconn = zeros(nWindowsExpected, nFeatures, 'single');
+        Xstat = zeros(nWindowsExpected, nBands*nCh*cfg.nFeat, 'single');
+        for w = 1:nWindowsExpected
+            ix = starts(w):(starts(w) + winSamples - 1);
+            Xstat(w,:) = single(mwl_features(cfg, rawWindowData(:,ix)));
+        end
         for b = 1:nBands
             lo = cfg.bandEdgesHz(b,1);
             hi = cfg.bandEdgesHz(b,2);
@@ -122,24 +153,27 @@ for i = 1:n
             for w = 1:nWindowsExpected
                 Mband = bandConn(:,:,1,w);
                 cols = (b-1)*nEdges + (1:nEdges);
-                X(w,cols) = single(reshape(Mband, 1, []));
+                Xconn(w,cols) = single(reshape(Mband, 1, []));
             end
         end
-        if any(~isfinite(X(:)))
-            error('Connectivity feature matrix contains non-finite values.');
+        if any(~isfinite(Xconn(:))) || any(~isfinite(Xstat(:)))
+            error('Connectivity or Statistical+PSD feature matrix contains non-finite values.');
         end
 
         bandNames = cfg.bandNames;
         bandEdgesHz = cfg.bandEdgesHz;
+        featureNamesStat = mwl_feature_names(cfg);
+        featureNamesConn = featureNames;
         windowMeta = table( ...
             repmat(Subject(i),nWindowsExpected,1), ...
             repmat(Label(i),nWindowsExpected,1), ...
             repmat(Condition(i),nWindowsExpected,1), ...
             repmat(FileName(i),nWindowsExpected,1), ...
             repmat(Version(i),nWindowsExpected,1), ...
-            (1:nWindowsExpected)', double(D.windowTimes(:)), ...
+            (1:nWindowsExpected)', starts(:), starts(:)+winSamples-1, ...
+            double(D.windowTimes(:)), ...
             'VariableNames', {'Subject','Label','Condition','FileName','Version', ...
-            'WindowIndex','WindowCenterTime'});
+            'WindowIndex','StartSample','EndSample','WindowCenterSec'});
         mwlConnectivityInfo = struct( ...
             'siftTag', cfg.siftTag, ...
             'method', cfg.siftDdtfMethod, ...
@@ -151,18 +185,22 @@ for i = 1:n
             'sourceDdtfFile', sourceFile, ...
             'sourceDdtfDatenum', src.datenum, ...
             'numWindows', nWindowsExpected, ...
-            'numFeatures', nFeatures, ...
+            'numFeatures', nFeatures + size(Xstat,2), ...
+            'numConnFeatures', nFeatures, ...
+            'numStatFeatures', size(Xstat,2), ...
             'numEdges', nEdges, ...
             'numBands', nBands, ...
             'frequencyAggregation', 'mean within band', ...
+            'statFeatureSource', 'mwl_features on matched 6 s windows', ...
             'sampleUnit', 'SIFT sliding window', ...
-            'windowTimeValues', 'stored as returned by SIFT; see SIFT metadata for units', ...
+            'windowTimeUnit', 'seconds', ...
             'diagonalEdgesRetained', true, ...
             'edgeOrder', 'MATLAB column-major: row channel varies fastest');
-        save(outFile, 'X','windowMeta','edgeMap','featureNames', ...
-            'bandNames','bandEdgesHz','mwlConnectivityInfo','-v7.3');
+        save(outFile, 'Xconn','Xstat','windowMeta','edgeMap', ...
+            'featureNamesConn','featureNamesStat','bandNames','bandEdgesHz', ...
+            'mwlConnectivityInfo','-v7.3');
         NumWindows(i) = nWindowsExpected;
-        NumFeatures(i) = nFeatures;
+        NumFeatures(i) = nFeatures + size(Xstat,2);
         Status(i) = "created";
         nNew = nNew + 1;
         if mod(i,8) == 0 || i == n
