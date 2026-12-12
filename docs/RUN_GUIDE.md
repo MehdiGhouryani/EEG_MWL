@@ -20,6 +20,7 @@
 step1_env_test
 run_selftest
 smoke_test_v7
+test_window_segmentation
 ```
 `run_selftest` فقط داده‌ی مصنوعی می‌سازد و نتایج علمی تولید نمی‌کند؛ داده‌های واقعی را در `results/` تغییر نمی‌دهد.
 
