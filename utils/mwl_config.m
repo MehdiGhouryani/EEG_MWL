@@ -51,6 +51,16 @@ cfg.welchOvlp   = 128;               % Welch overlap (samples)
 cfg.siftWindowLengthSec = 6;
 cfg.siftWindowStepSec   = 4;
 cfg.siftMorderRange     = [1 20];       % search range; final order selected by AIC per SIFT windows
+morderMaxEnv = getenv('MWL_SIFT_MORDER_MAX');
+if ~isempty(morderMaxEnv)
+    requestedMax = str2double(morderMaxEnv);
+    if ~isfinite(requestedMax) || requestedMax < cfg.siftMorderRange(1) || ...
+            requestedMax ~= round(requestedMax)
+        error('mwl:config:siftOrderRange', ...
+            'MWL_SIFT_MORDER_MAX must be an integer >= %d.',cfg.siftMorderRange(1));
+    end
+    cfg.siftMorderRange(2) = requestedMax;
+end
 cfg.siftOrderCriterion  = 'aic';
 cfg.siftAlgorithm       = getenv('MWL_SIFT_ALGORITHM');
 if isempty(cfg.siftAlgorithm)
