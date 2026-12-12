@@ -15,11 +15,11 @@ Date: 2026-12-12
 - Steps13–15 هویت cache را با subject، condition، filename و version تطبیق می‌دهند؛ Step14 علاوه بر آن dimensions، منبع MVAR و `absvalsq=true` را کنترل می‌کند.
 - Step16 edge ranking را با inner 7-fold univariate LDA/AUC فقط روی outer-train انجام می‌دهد؛ metrics پنجره، recording و subject جدا هستند و metadata زمان پنجره/ترتیب edge کنترل می‌شود.
 - `mwl_make_folds` ورودی و تعداد گروه‌ها را اعتبارسنجی می‌کند؛ Step1 برای عدم نشت subject و توازن کلاس‌ها regression test دارد.
-- Step13a مسیر pilot دو-subject ADMM را با split زمانی 80/20 بررسی می‌کند؛ transform فقط از train تخمین زده می‌شود، score یک‌گام‌به‌جلو است و solver فقط در صورت برآورده‌شدن residualهای primal/dual و spectral radius کمتر از یک امتیاز می‌گیرد. Step1 نیز leakage helper و positive-control مصنوعی AR(1) را تست می‌کند.
+- Step13a مسیر pilot دو-subject ADMM را با split زمانی 80/20 بررسی می‌کند؛ transform فقط از train تخمین زده می‌شود، score یک‌گام‌به‌جلو است و solver فقط در صورت برآورده‌شدن residualهای primal/dual و spectral radius کمتر از یک امتیاز می‌گیرد. Step1 نیز leakage helper، positive-control مصنوعی AR(1)، پایداری companion matrix و سازگاری summary قدیمی `Cond`/`Condition` را تست می‌کند.
 
 ## Automated repository checks
 - GitHub Actions workflow در `.github/workflows/static-audit.yml`، `tools/audit_repo.py` را روی push/PR اجرا می‌کند.
-- Static repository contract checks در commit `26c403c` موفق شدند (GitHub Actions: success). این تست‌ها window count، config، field contracts، هویت cacheها، قرارداد Step13a و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
+- Static repository contract checks در commit `85e38f5` موفق شدند (GitHub Actions: success؛ پس از تکمیل اجرای جدید دوباره به‌روزرسانی می‌شود). این تست‌ها window count، config، field contracts، هویت cacheها، قرارداد Step13a و همخوانی Step15/16 را بررسی می‌کنند؛ MATLAB را اجرا نمی‌کنند.
 
 ## مواردی که هنوز runtime-verified نیستند
 - MATLAB syntax/runtime.
@@ -34,7 +34,7 @@ Date: 2026-12-12
 - `absvalsq=true`، میانگین‌گیری dDTF در باند و model-fitting options فرض‌های مستند هستند.
 - Step16 split trackهای window-random، recording-grouped و subject-grouped را جدا نگه می‌دارد؛ علاوه بر window/recording metrics، میانگین صحت recordingها برای هر subject را نیز جداگانه گزارش می‌کند.
 - outer 70/30 و hyperparameter tuning کامل هنوز باقی است.
-- Step13a فقط pilot دو-subject و 9 پنجره‌ی هم‌پوشان است؛ نتایج آن مستقل آماری نیستند و جایگزین runtime validation یا انتخاب نهایی Order نیستند.
+- Step13a فقط pilot دو-subject و 9 پنجره‌ی منتخبِ غیرهم‌پوشان از recordingهای یکسان است؛ وابستگی زمانی ممکن است باقی بماند و این پنجره‌ها تکرار مستقل recording-level نیستند. نتایج جایگزین runtime validation یا انتخاب نهایی Order نیستند.
 
 ## Conclusion
 Static completeness and API-source inspection are not substitutes for a MATLAB/SIFT run. هیچ Accuracy جدیدی تا اجرای موفق pipeline گزارش نمی‌شود.
