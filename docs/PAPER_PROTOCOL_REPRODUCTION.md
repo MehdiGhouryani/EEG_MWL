@@ -53,7 +53,7 @@ Step16 window-level metrics، recording-level metrics پس از majority vote ر
 اگر window-random به 93% نزدیک شود اما recording/subject-grouped پایین‌تر باشد، این اختلاف می‌تواند ناشی از هم‌پوشانی پنجره‌ها و وابستگی داده‌های یک subject باشد. نتیجه‌ی window-random نباید به‌عنوان تعمیم به فرد جدید تعبیر شود.
 
 ## تشخیص تکمیلی خارج از پروتکل مقاله
-`step13a_mvar_oos_order_validation` یک diagnostic جدید برای Group Lasso ADMM است: پیش‌بینی یک‌گام‌به‌جلو روی بخش زمانی holdout، با preprocessing برازش‌شده فقط روی train. این آزمایش بخشی از روش گزارش‌شده در مقاله نیست و نباید به‌عنوان بازتولید paper protocol معرفی شود. به‌دلیل دو subject و پنجره‌های هم‌پوشان، خروجی pilot صرفاً برای بررسی فنی و مقایسه‌ی اولیه‌ی Orderهای 1–3 است.
+`step13a_mvar_oos_order_validation` یک diagnostic جدید برای Group Lasso ADMM است: پیش‌بینی یک‌گام‌به‌جلو روی بخش زمانی holdout، با preprocessing برازش‌شده فقط روی train. این آزمایش بخشی از روش گزارش‌شده در مقاله نیست و نباید به‌عنوان بازتولید paper protocol معرفی شود. به‌دلیل فقط دو subject و احتمال وابستگی زمانی بین پنجره‌های منتخبِ یک recording، خروجی pilot صرفاً برای بررسی فنی و مقایسه‌ی اولیه‌ی Orderهای 1–3 است؛ پنجره‌های منتخب مستقیماً هم‌پوشانی ندارند و تکرار مستقل recording-level محسوب نمی‌شوند.
 
 ## اولویت بعدی
 1. اجرای Step13a در MATLAB/SIFT روی دو subject و بازبینی NRMSE و lambdaهای ثبت‌شده.
