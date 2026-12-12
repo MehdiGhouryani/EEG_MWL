@@ -45,6 +45,11 @@ nCached = 0;
 nFail = 0;
 t0 = tic;
 
+if strcmpi(cfg.siftAlgorithm,'Vieira-Morf')
+    ratioLogLevel = 'WARN';
+else
+    ratioLogLevel = 'INFO'; % SIFT's ratio heuristic is for unconstrained VAR estimators
+end
 mwl_log('INFO', ['SIFT config=%s algorithm=%s window=%.1fs step=%.1fs ' ...
     'orderRange=[%d %d] criterion=%s'], cfg.siftTag, cfg.siftAlgorithm, ...
     cfg.siftWindowLengthSec, cfg.siftWindowStepSec, cfg.siftMorderRange(1), ...
@@ -172,7 +177,7 @@ for i = 1:n
             elseif strcmp(preflightCode,'error')
                 error('step13:mvarPreflight','SIFT rejected configured MVAR parameters: %s',preflightText);
             elseif strcmp(preflightCode,'warning')
-                mwl_log('WARN','MVAR parameter preflight for %s/%s: %s', ...
+                mwl_log(ratioLogLevel,'MVAR parameter preflight for %s/%s: %s', ...
                     fname,versionName,strrep(preflightText,sprintf('\n'),' | '));
             end
 
@@ -206,7 +211,7 @@ for i = 1:n
                 error('step13:selectedMVARPreflight','SIFT rejected selected model order %d: %s', ...
                     modelOrder,selectedText);
             elseif strcmp(selectedCode,'warning')
-                mwl_log('WARN','selected MVAR order check for %s/%s: %s', ...
+                mwl_log(ratioLogLevel,'selected MVAR order check for %s/%s: %s', ...
                     fname,versionName,strrep(selectedText,sprintf('\n'),' | '));
             end
             parameterRatio = cfg.nChannels^2 * modelOrder / ...
