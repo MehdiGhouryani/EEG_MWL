@@ -66,6 +66,7 @@ harness_run_v6
 - `results/summary_<tag>.txt`
 - `results/subject_test_<tag>.csv`
 - `results/protocol_sensitivity_<tag>.csv` و فایل raw متناظر
+- `results/connectivity_windows_index_<tag>.csv` و cache پنجره‌های هر recording در `results/conn_windows_<tag>/`
 - `results/logs/` و `results/figures/`
 
 ## نکات علمی
