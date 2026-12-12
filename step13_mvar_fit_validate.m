@@ -62,7 +62,22 @@ for i = 1:n
         continue
     end
 
-    D = load(preFile, 'dataA', 'dataB');
+    try
+        D = load(preFile, 'dataA', 'dataB');
+        if ~isfield(D,'dataA') || ~isfield(D,'dataB')
+            error('preprocessing cache must contain dataA and dataB');
+        end
+    catch ME
+        for v = 1:numel(versions)
+            row = row + 1;
+            [Subject,Label,Condition,FileName,Version,CacheFile,Status] = ...
+                set_row(Subject,Label,Condition,FileName,Version,CacheFile,Status, ...
+                row,M,i,versions{v},"invalid_preproc","");
+        end
+        nFail = nFail + numel(versions);
+        mwl_log('ERROR', 'cannot load preprocessing cache for %s: %s', fname, ME.message);
+        continue
+    end
     src = dir(preFile);
     for v = 1:numel(versions)
         row = row + 1;
@@ -86,7 +101,7 @@ for i = 1:n
                         ~strcmp(C.mwlSiftInfo.version, versionName) || ...
                         C.mwlSiftInfo.subject ~= M.Subject(i) || ...
                         C.mwlSiftInfo.label ~= M.Label(i) || ...
-                        C.mwlSiftInfo.sourceCacheDatenum < src.datenum || ...
+                        abs(C.mwlSiftInfo.sourceCacheDatenum - src.datenum) > 1e-10 || ...
                         C.mwlSiftInfo.numWindows ~= 37
                     error('stale or incomplete SIFT cache');
                 end
