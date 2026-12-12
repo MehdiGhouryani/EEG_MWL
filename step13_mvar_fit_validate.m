@@ -183,6 +183,11 @@ for i = 1:n
                 error('SIFT did not return both MODEL and VALIDATION structures.');
             end
 
+            if isempty(EEG.CAT.VALIDATION.whitestats) || ...
+                    isempty(EEG.CAT.VALIDATION.PCstats) || ...
+                    isempty(EEG.CAT.VALIDATION.stabilitystats)
+                error('SIFT returned empty whiteness, consistency or stability diagnostics.');
+            end
             consistencyMean = mean(double(EEG.CAT.VALIDATION.PCstats(:)), 'omitnan');
             stabilityMean = mean(double(EEG.CAT.VALIDATION.stabilitystats(:)), 'omitnan');
             mwlSiftInfo = struct( ...
