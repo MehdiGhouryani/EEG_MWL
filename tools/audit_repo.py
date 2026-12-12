@@ -99,6 +99,7 @@ for token in [
     "window_7fold",
     "select_top_edges",
     "innerFolds",
+    "foldAuc",
     "rank_auc",
     "univariate LDA",
     "aggregate_recordings",
