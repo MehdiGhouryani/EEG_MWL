@@ -356,13 +356,14 @@ if size(X,2) ~= height(edgeMap)
 end
 X = double(X(:,valid));
 innerFolds = make_track_folds(y,recordId,subject,track,nFold,1,seed);
-oofScores = nan(size(X));
+foldAuc = nan(nFold,size(X,2));
 for k = 1:nFold
     va = innerFolds(:,1) == k;
     tr = ~va;
     ytr = y(tr);
-    if numel(unique(ytr)) ~= 2
-        error('step16:innerFold','Inner LDA fold lacks both classes.');
+    yva = y(va);
+    if numel(unique(ytr)) ~= 2 || numel(unique(yva)) ~= 2
+        error('step16:innerFold','Inner LDA train/validation fold lacks both classes.');
     end
     Xtr = X(tr,:);
     Xva = X(va,:);
@@ -378,12 +379,14 @@ for k = 1:nFold
     score = zeros(size(Xva));
     score(:,good) = (Xva(:,good)-0.5*(mu0(good)+mu1(good))) .* ...
         (delta(good)./pooled(good)) + log(n1/n0);
-    oofScores(va,:) = score;
+    foldAuc(k,:) = rank_auc(score,yva);
 end
-if any(~isfinite(oofScores(:)))
-    error('step16:aucScores','Inner LDA did not produce complete finite OOF scores.');
+if any(~isfinite(foldAuc(:)))
+    error('step16:aucScores','Inner LDA did not produce finite fold-wise AUC values.');
 end
-auc = rank_auc(oofScores,y);
+% Average the seven within-fold AUCs; do not pool scores from differently
+% scaled fold-specific LDA models into one global ranking.
+auc = mean(foldAuc,1);
 [~,ord] = sort(auc,'descend');
 k = min(topK,numel(ord));
 ord = ord(1:k);
