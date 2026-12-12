@@ -47,6 +47,21 @@ cfg.nFeat       = numel(cfg.featNames);
 cfg.welchWin    = 256;               % Welch window (samples)
 cfg.welchOvlp   = 128;               % Welch overlap (samples)
 
+% SIFT / connectivity (paper dDTF settings; model-order range and taper are explicit assumptions)
+cfg.siftWindowLengthSec = 6;
+cfg.siftWindowStepSec   = 4;
+cfg.siftMorderRange     = [1 20];       % search range; final order selected by AIC per SIFT windows
+cfg.siftOrderCriterion  = 'aic';
+cfg.siftAlgorithm       = 'Vieira-Morf';
+cfg.siftTaper           = 'hamming';
+cfg.siftDdtfMethod      = 'dDTF';       % distinct from dDTF08
+cfg.siftFreqs           = 2:45;
+cfg.siftTag = sprintf('win%g_step%g_p%d-%d_%s_%s', ...
+    cfg.siftWindowLengthSec, cfg.siftWindowStepSec, ...
+    cfg.siftMorderRange(1), cfg.siftMorderRange(2), ...
+    cfg.siftAlgorithm, cfg.siftOrderCriterion);
+cfg.siftDir = fullfile(cfg.resultsDir, ['sift_' cfg.siftTag]);
+
 % classification
 cfg.models = {'SVM','NN','DT','KNN','LDA','EL','NB'};
 cfg.nFold  = 7;                      % subject-wise folds
