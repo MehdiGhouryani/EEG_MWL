@@ -80,7 +80,7 @@ end
 % summary table (successful recordings only)
 okIdx = find(~cellfun(@isempty, infoAll));
 Subject  = M.Subject(okIdx);
-Cond     = string(M.Condition(okIdx));
+Condition = string(M.Condition(okIdx));
 Label    = M.Label(okIdx);
 FileName = string(M.FileName(okIdx));
 Samples  = cellfun(@(s) s.samples,    infoAll(okIdx));
@@ -88,7 +88,7 @@ ASR_pct  = cellfun(@(s) s.asrPct,     infoAll(okIdx));
 EyeICs   = cellfun(@(s) s.nEye,       infoAll(okIdx));
 MaxPeye  = cellfun(@(s) s.maxEyeProb, infoAll(okIdx));
 FrontalRed_pct = cellfun(@(s) s.frontalRedPct, infoAll(okIdx));
-Summary  = table(Subject, Cond, Label, FileName, Samples, ASR_pct, EyeICs, MaxPeye, ...
+Summary  = table(Subject, Condition, Label, FileName, Samples, ASR_pct, EyeICs, MaxPeye, ...
                  FrontalRed_pct);
 writetable(Summary, fullfile(cfg.resultsDir, sprintf('preproc_summary_%s.csv', cfg.tag)));
 
