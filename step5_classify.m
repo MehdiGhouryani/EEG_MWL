@@ -89,10 +89,15 @@ for v = 1:numel(vers)
         end
     end
     sel = Ver == vers{v};
-    [bestAcc, iBest] = max(Acc(sel));
     idx = find(sel);
+    validLocal = find(isfinite(Acc(sel)));
+    if isempty(validLocal)
+        error('step5:noValidModel','All classifier configurations failed for version %s.',vers{v});
+    end
+    [bestAcc, bestLocal] = max(Acc(idx(validLocal)));
+    iBest = idx(validLocal(bestLocal));
     mwl_log('INFO', 'version=%s best set=%s model=%s acc=%.1f | mean acc over all configs=%.1f', ...
-        vers{v}, Set(idx(iBest)), Model(idx(iBest)), bestAcc, mean(Acc(sel), 'omitnan'));
+        vers{v}, Set(iBest), Model(iBest), bestAcc, mean(Acc(sel), 'omitnan'));
 end
 
 T = table(Ver, Set, Model, Acc, AccSd, Prec, Rec, F1, NValid);
