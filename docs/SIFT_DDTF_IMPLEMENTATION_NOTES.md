@@ -37,13 +37,15 @@ SIFT از Vieira-Morf و ARFIT پشتیبانی می‌کند؛ ARFIT باید �
 
 هر تصمیم در این موارد باید در Track P به‌عنوان فرض بازتولید ثبت شود، نه اینکه به مقاله نسبت داده شود.
 
-## طراحی پیاده‌سازی در مخزن
-1. `step13_mvar_fit_validate.m`: برای هر recording، EEG پیوسته‌ی 14×19200 را به SIFT بدهد؛ sliding-window MVAR با `WindowLength=6` و `WindowStepSize=4`، انتخاب order با AIC و validation با residual whiteness، consistency و stability.
-2. `step14_dDTF_extract.m`: محاسبه‌ی dDTF از مدل‌های معتبر، در بازه‌ی فرکانسی 2–45 Hz؛ ذخیره‌ی 37 ماتریس 14×14 برای هر recording.
-3. `step15_connectivity_features.m`: استخراج پنج باند و تعریف دقیق واحد نمونه‌گیری/تجمیع 37 پنجره.
-4. `step16_connectivity_select.m`: امتیازدهی AUC اتصال‌ها با LDA و انتخاب Top-30 در هر باند فقط در train fold.
-5. `step17_paper_classify.m`: بازسازی جدول‌های مقاله و مدل‌های هدف.
-6. تست‌های unit برای تعداد 37 پنجره، ابعاد 14×14، ترتیب source→target، فرکانس‌ها، self-links، پایداری مدل و نبود leakage.
+## وضعیت پیاده‌سازی در مخزن
+- **کدنویسی شده:** `step13_mvar_fit_validate.m` برای هر recording و هر دو نسخه A/B، SIFT CAT prep، انتخاب order با AIC، fit مدل با 6s/4s، و validation با whiteness/consistency/stability.
+- **کدنویسی شده:** `step14_dDTF_extract.m` برای استخراج dDTF در 2–45 Hz و کنترل ابعاد 14×14×44×37.
+- **هنوز اجرا نشده:** مراحل 13 و 14 به SIFT 1.6 نیاز دارند و در محیط فعلی MATLAB/EEGLAB/SIFT اجرا نشده‌اند؛ بنابراین API integration و model diagnostics هنوز تأیید عملی نشده است.
+
+## مراحل بعدی
+1. `step15_connectivity_features.m`: استخراج پنج باند از ماتریس‌های 14×14×44×37 و حفظ 37 پنجره به‌عنوان نمونه‌های جدا، با ثبت صریح فرض تجمیع فرکانسی.
+2. `step16_connectivity_select.m`: امتیازدهی AUC اتصال‌ها با LDA و انتخاب Top-30 در هر باند فقط در train fold.
+3. `step17_paper_classify.m`: بازسازی جدول‌های مقاله و مدل‌های هدف.
 
 ## نکته‌ی مهم درباره‌ی داده‌ی کافی
 SIFT برای VAR با M کانال و order برابر p حداقل M²p داده‌نقطه لازم می‌داند و در عمل حدود 10 برابر آن را برای fit کم‌سوگیری پیشنهاد می‌کند. بنابراین 6s با 14 کانال ممکن است برای orderهای بالا کافی نباشد؛ SIFT باید sanity check نسبت پارامتر به داده و تعداد فرکانس‌های قابل‌برآورد را اجرا کند. اگر مدل با 6s/4s از diagnostics عبور نکند، نباید با نادیده گرفتن هشدارها دقت ظاهری تولید کنیم؛ باید علت را بررسی و انحراف از تنظیم مقاله را مستند کنیم.
