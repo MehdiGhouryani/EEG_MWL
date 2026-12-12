@@ -40,7 +40,9 @@ SIFT از Vieira-Morf و ARFIT پشتیبانی می‌کند؛ ARFIT باید �
 ## وضعیت پیاده‌سازی در مخزن
 - **کدنویسی شده:** `step13_mvar_fit_validate.m` برای هر recording و هر دو نسخه A/B، SIFT CAT prep، انتخاب order با AIC، fit مدل با 6s/4s، و validation با whiteness/consistency/stability.
 - **کدنویسی شده:** `step14_dDTF_extract.m` برای استخراج dDTF در 2–45 Hz و کنترل ابعاد 14×14×44×37.
-- **هنوز اجرا نشده:** مراحل 13 و 14 به SIFT 1.6 نیاز دارند و در محیط فعلی MATLAB/EEGLAB/SIFT اجرا نشده‌اند؛ بنابراین API integration و model diagnostics هنوز تأیید عملی نشده است.
+- **کدنویسی شده:** `step15_connectivity_features.m` برای ساخت 37 نمونه در هر recording؛ شامل 770 ویژگی Statistical+PSD از `mwl_features` روی همان پنجره‌ها و 980 ویژگی Connectivity (5 باند × 196 row/column edge).
+- **فرض صریح Step15:** dDTF در هر باند با میانگین فرکانس‌های داخل باند تجمیع می‌شود؛ قطر ماتریس نگه داشته می‌شود؛ ترتیب edgeها column-major و با نام RowChannel/ColumnChannel ثبت می‌شود.
+- **هنوز اجرا نشده:** مراحل 13 تا 15 به SIFT 1.6 و MATLAB نیاز دارند و در محیط فعلی اجرا نشده‌اند؛ بنابراین API integration، model diagnostics و انطباق زمانی 37 پنجره هنوز runtime-validated نیستند.
 
 ## مراحل بعدی
 1. `step15_connectivity_features.m`: استخراج پنج باند از ماتریس‌های 14×14×44×37 و حفظ 37 پنجره به‌عنوان نمونه‌های جدا، با ثبت صریح فرض تجمیع فرکانسی.
