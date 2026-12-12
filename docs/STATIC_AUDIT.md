@@ -30,3 +30,9 @@ The local execution environment has neither MATLAB nor Octave installed. Static 
 - Targets are gamma+NN (approximate current analogue of the paper's Statistical+PSD/Gamma/NN) and all+SVM (current strongest baseline).
 - Split seeds are reset so A/B use paired splits.
 - This script is intentionally not included in `run_all.m`; it is optional and has not been run in MATLAB.
+
+
+## Step13 dDTF windowing (new, not part of v7)
+- `step13_connectivity_windows.m` creates 37 outer windows per 150-second recording using a 6-second window and 4-second step, retaining both preprocessing versions A and B.
+- `mwl_segment_windows` is covered by the dependency-free `test_window_segmentation.m`.
+- MATLAB runtime execution and generation of the local window caches have not yet been performed.
