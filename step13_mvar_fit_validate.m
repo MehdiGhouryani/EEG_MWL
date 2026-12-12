@@ -37,10 +37,17 @@ else
             cfg.nSubjects * numel(cfg.conds), height(M));
     end
 end
+expectedSubjectCount = cfg.nSubjects;
+if ~isempty(cfg.siftSubjectSubset)
+    expectedSubjectCount = numel(cfg.siftSubjectSubset);
+end
 if any(~ismember(string(M.Condition),string(cfg.conds))) || ...
         numel(unique(string(M.Subject)+"_"+string(M.Condition))) ~= height(M) || ...
-        numel(unique(M.Subject)) ~= numel(unique(cfg.siftSubjectSubset)) && ~isempty(cfg.siftSubjectSubset)
-    error('step13:recordingMetadata','Preprocessing index contains invalid/duplicate subject-condition rows.');
+        numel(unique(M.Subject)) ~= expectedSubjectCount || ...
+        numel(unique(string(M.FileName))) ~= height(M) || ...
+        any(M.Label ~= double(string(M.Condition) == "hi"))
+    error('step13:recordingMetadata', ...
+        'Preprocessing index has invalid conditions/labels, duplicate recordings, or an unexpected subject count.');
 end
 if ~isfolder(cfg.siftDir), mkdir(cfg.siftDir); end
 
