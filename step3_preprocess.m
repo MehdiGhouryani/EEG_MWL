@@ -25,15 +25,30 @@ for i = 1:n
 
     if isfile(cacheFile)
         try
+            % Validate the complete cache contract without loading the large EEG matrices.
+            vars = whos('-file', cacheFile);
+            names = {vars.name};
+            required = {'dataA', 'dataB', 'info'};
+            if ~all(ismember(required, names))
+                error('incomplete cache: expected dataA, dataB and info');
+            end
+            a = vars(strcmp(names, 'dataA'));
+            b = vars(strcmp(names, 'dataB'));
+            if numel(a.size) ~= 2 || numel(b.size) ~= 2 || ...
+                    a.size(1) ~= cfg.nChannels || ~isequal(a.size, b.size)
+                error('invalid cached data dimensions');
+            end
             S = load(cacheFile, 'info');
-            if ~isfield(S.info, 'frontalRedPct')
-                error('outdated cache');
+            if ~isfield(S.info, 'frontalRedPct') || ~isfield(S.info, 'samples') || ...
+                    S.info.samples ~= a.size(2)
+                error('outdated or inconsistent cache metadata');
             end
             infoAll{i} = S.info;
             nCached = nCached + 1;
             continue
-        catch
-            mwl_log('WARN', 'file=%s cache unreadable or outdated, reprocessing', fname);
+        catch ME
+            mwl_log('WARN', 'file=%s cache unreadable/outdated (%s), reprocessing', ...
+                fname, ME.message);
         end
     end
 
