@@ -35,4 +35,4 @@ The local execution environment has neither MATLAB nor Octave installed. Static 
 ## SIFT design correction
 - The NCIM paper's 6s window and 4s step describe the sliding-window MVAR fit in SIFT, which produces the reported 37 dDTF matrices from a 150-second recording.
 - A separate manual segmentation stage was deliberately removed to avoid double-windowing before SIFT.
-- Steps13–15 now implement direct SIFT MVAR fit/validation, dDTF extraction, and matched-window Statistical+PSD/Connectivity features on continuous preprocessed recordings. They are present but not runtime-tested.
+- Steps13–16 now implement direct SIFT MVAR fit/validation, dDTF extraction, matched-window Statistical+PSD/Connectivity features, and fold-local Top-30 classification. They are present but not runtime-tested. Step16 uses empirical univariate rank-AUC as a leakage-safe approximation; the paper's full 7-fold LDA-based edge scoring remains a replication detail to validate.
