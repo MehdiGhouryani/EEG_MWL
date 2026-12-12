@@ -46,6 +46,7 @@ Step3 برای هر recording cache می‌سازد و در اجرای مجدد 
 step10_ic_profiles
 step11_blinkfree
 step12_protocol_sensitivity
+step13_connectivity_windows
 ```
 Step10 و Step11 تحلیل‌های اختیاری قبلی‌اند. Step12 اثر split تصادفی recording-level را با split subject-level مقایسه می‌کند تا روشن شود بخشی از فاصله‌ی Accuracy با مقاله می‌تواند ناشی از unit-of-split باشد. Step12 بازتولید دقیق مقاله نیست؛ تفسیر 70/30 و 7-fold در مقاله مبهم است و trackها جداگانه گزارش می‌شوند.
 
