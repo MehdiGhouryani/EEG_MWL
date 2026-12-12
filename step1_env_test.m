@@ -17,6 +17,7 @@ tests = { ...
     'preprocess_code',    @t_preprocess; ...
     'features_code',      @t_features; ...
     'classifiers_code',   @t_classifiers; ...
+    'subject_metrics',    @t_subject_metrics; ...
     'misc_functions',     @t_misc ...
     };
 
@@ -117,6 +118,17 @@ for m = 1:numel(cfg.models)
     if numel(yh) ~= numel(te) || any(~isfinite(yh)) || any(~ismember(yh,[0 1]))
         error('Model %s failed on a balanced two-class toy dataset.', cfg.models{m});
     end
+end
+end
+
+function t_subject_metrics(~)
+recordId = repelem((1:6)',3);
+subject = repelem([1;1;2;2;3;3],3);
+yRec = [0;1;0;1;0;1];
+yhRec = [0;0;0;1;0;1];
+[ids,acc] = mwl_aggregate_subject_accuracy(yRec,yhRec,recordId,subject);
+if ~isequal(ids,[1;2;3]) || max(abs(acc-[0.5;1;1])) > 1e-12
+    error('Subject-level aggregation returned incorrect values.');
 end
 end
 
