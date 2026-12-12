@@ -175,7 +175,7 @@ for token in ["one-step-ahead", "coefficientBlock", "testNRMSE", "baselineNRMSE"
     if token not in score:
         fail(f"OOS score helper missing prediction contract: {token}")
 mvar_test = read("step1_env_test.m")
-for token in ["mvar_oos_helpers", "OOS preprocessing used held-out samples", "A1multi", "A2multi", "AR2"]:
+for token in ["mvar_oos_helpers", "OOS preprocessing used held-out samples", "A1multi", "A2multi", "AR2", "score2Transposed", "score2Swapped"]:
     if token not in mvar_test:
         fail(f"Step1 MVAR regression controls missing: {token}")
 
