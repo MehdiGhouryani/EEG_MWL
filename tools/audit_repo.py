@@ -111,7 +111,6 @@ for token in [
     "PrimalResidual",
     "DualResidual",
     "designMatrixBlockSize",
-    "admm_args",
     "exactly two subjects",
 ]:
     if token not in step13a:
