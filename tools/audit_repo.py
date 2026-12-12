@@ -115,6 +115,8 @@ for token in [
     "SubjectAccuracyMean",
     "windowAlignment",
     "edgeMapSchema",
+    "edgeMapOrder",
+    "expectedColumn",
     "windowMeta.Condition",
     "RecordingAccuracy",
 ]:
