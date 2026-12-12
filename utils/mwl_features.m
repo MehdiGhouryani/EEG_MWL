@@ -49,7 +49,11 @@ ps   = max(double(ps),0);
 pn   = ps / max(sum(ps),eps);
 se   = -sum(pn .* log2(pn + eps)) / log2(max(numel(pn),2)); % spectral entropy
 de   = 0.5 * log(2 * pi * exp(1) * vSafe);      % Gaussian differential entropy with variance floor
-sel  = fr >= edge(1) & fr < edge(2);
+if edge(2) == cfg.bandEdgesHz(end,2)
+    sel = fr >= edge(1) & fr <= edge(2);        % include the final upper edge (45 Hz)
+else
+    sel = fr >= edge(1) & fr < edge(2);         % half-open bands avoid double-counting boundaries
+end
 bp   = sum(pxx(sel)) * (fr(2) - fr(1));         % band power (PSD)
 % hjAct equals variance by definition; retained for the historical 11-feature schema.
 f = [mean(s), std(s), v, krt, skw, v, mob, comp, se, de, bp];
