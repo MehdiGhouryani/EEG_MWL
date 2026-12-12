@@ -106,6 +106,11 @@ for token in [
     "mwl_mvar_oos_score",
     "mwl_mvar_admm_lambda",
     "lambdaMax",
+    "admm_gl",
+    "ADMMConverged",
+    "PrimalResidual",
+    "DualResidual",
+    "designMatrixBlockSize",
     "admm_args",
     "exactly two subjects",
 ]:
