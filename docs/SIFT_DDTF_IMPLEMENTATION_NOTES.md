@@ -105,6 +105,8 @@ The raw CSV also records the preprocessing cache modification timestamp and SIFT
 
 Per-window preprocessing failures are recorded for each candidate order instead of aborting the entire pilot. Output names include the effective pilot configuration to avoid overwriting results from a different setup.
 
+Convergence rate uses only actual ADMM solver invocations as its denominator; stability rate is conditional on converged fits; score rate is relative to all planned fit attempts.
+
 The summary is now written even when no fit is scoreable. It reports attempts, ADMM convergence, stability, scored fits, unstable fits and failures separately; predictive metrics are computed only from converged, stable fits.
 
 Summary rows are grouped by subject, condition, preprocessing version and model order, so the two pilot subjects are not pooled into a single mean.
