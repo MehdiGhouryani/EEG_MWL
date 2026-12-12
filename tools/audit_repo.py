@@ -72,6 +72,7 @@ for token in [
     "step13:unstableModel",
     "step13:underdeterminedMVAR",
     "step13:orderRangeUnderdetermined",
+    "maxOrderRatio",
     "mvar_glADMM",
 ]:
     if token not in step13:
@@ -92,7 +93,7 @@ for token in [
 # Step15 producer and Step16 consumer must agree on saved feature names.
 step15 = read("step15_connectivity_features.m")
 step16 = read("step16_paper_classify.m")
-for token in ["'Xconn'", "'Xstat'", "'windowMeta'", "'edgeMap'", "directionConvention"]:
+for token in ["'Xconn'", "'Xstat'", "'windowMeta'", "'edgeMap'", "directionConvention", "mwlDdtfInfo", "mwlConnectivityInfo.subject", "mwlConnectivityInfo.label"]:
     if token not in step15:
         fail(f"Step15 does not persist {token}")
 for token in ["'Xconn','Xstat','windowMeta','edgeMap'"]:
@@ -113,6 +114,8 @@ for token in [
     "mwl_aggregate_subject_accuracy",
     "SubjectAccuracyMean",
     "windowAlignment",
+    "edgeMapSchema",
+    "windowMeta.Condition",
     "RecordingAccuracy",
 ]:
     if token not in step16:
