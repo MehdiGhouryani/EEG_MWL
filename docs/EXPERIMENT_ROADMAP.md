@@ -30,7 +30,7 @@
 
 ### Phase 3 — پیاده‌سازی dDTF مقاله (اولویت اصلی)
 1. نصب و version-lock کردن EEGLAB و SIFT 1.6.
-2. تقسیم هر recording به پنجره‌های 6s با گام 4s (37 پنجره طبق مقاله).
+2. تنظیم sliding-window MVAR در SIFT با WindowLength=6s و WindowStepSize=4s؛ از 150s باید 37 ماتریس dDTF به دست آید. segmentation دستی جداگانه پیش از SIFT انجام نشود.
 3. برآورد MVAR؛ بررسی stationarity، residual whiteness، consistency، stability و انتخاب order با AIC.
 4. استخراج dDTF برای 14×14 کانال و پنج باند: 2–4، 4–8، 8–13، 13–32، 32–45 Hz.
 5. ساخت ویژگی‌های اتصال و انتخاب Top-30 هر باند با AUC/LDA فقط در train data.
