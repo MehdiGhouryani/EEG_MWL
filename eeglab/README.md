@@ -1,3 +1,10 @@
 # EEGLAB installation
 
-EEGLAB is a local dependency and is not vendored into this repository. Install a compatible EEGLAB release with the plugins required by the selected pipeline. Put it in this directory or add it to the MATLAB path. The current ICA path uses `runica` and ICLabel. The planned dDTF reproduction additionally requires SIFT 1.6; see `docs/EXPERIMENT_ROADMAP.md`.
+Install EEGLAB locally in this directory, or add your EEGLAB installation to the MATLAB path. The repository does not vendor EEGLAB or its plugins.
+
+Required for the v7 pipeline:
+- EEGLAB
+- ICLabel
+- DIPFIT (for `standard-10-5-cap385.elp` channel locations)
+
+For dDTF reproduction, also install SIFT 1.6 and its required dependencies. See `docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md`.
