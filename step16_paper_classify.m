@@ -10,9 +10,10 @@ function step16_paper_classify()
 % used for feature ranking. The 7-fold LDA AUC is calculated independently
 % for each directed edge and band.
 %
-% Metrics are reported both per window and after majority-vote aggregation
-% to recording level. "subject_grouped" describes the split, not the unit
-% used to count each prediction.
+% Metrics are reported per window, after majority-vote aggregation to recording
+% level, and as mean recording correctness per subject. "subject_grouped"
+% describes the split; the subject metric separately summarizes each person's
+% paired recordings and is not a single-label subject classification.
 cfg = setup_project(false);
 mwl_log('INIT', 'step16');
 if ~isempty(cfg.siftSubjectSubset)
