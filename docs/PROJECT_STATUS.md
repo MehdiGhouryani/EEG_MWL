@@ -11,7 +11,7 @@
 ## وضعیت پیاده‌سازی
 - **نسخه‌ی پایه v7:** Steps1–11 و 17 تابع مشترک در مخزن وجود دارند؛ `run_all.m` فقط Steps1–9 را اجرا می‌کند.
 - **Step12:** تحلیل حساسیت split در سطح recording در برابر subject.
-- **Step13:** SIFT MVAR model-order selection، fit و validation با whiteness/consistency/stability؛ دارای preflight نسبت پارامتر به داده، ثبت rank مؤثر و توقف اجباری Vieira-Morf در صورت ratio بالاتر از 1.
+- **Step13:** SIFT MVAR model-order selection، fit و validation با whiteness/consistency/stability؛ دارای preflight نسبت پارامتر به داده، ثبت rank مؤثر و توقف Vieira-Morf در صورت ratio بالاتر از 1. ratio بالاتر از 0.1 همچنان هشدار کیفیت است؛ p=3 در پنجره 6s نسبت≈0.766 دارد و باید با Group Lasso ADMM مقایسه شود.
 - **Step14:** استخراج dDTF در 2–45 Hz و ذخیره‌ی 37 ماتریس 14×14 در هر recording/version.
 - **Step15:** ساخت ویژگی‌های 37 پنجره؛ 770 ویژگی Statistical+PSD و 980 ویژگی Connectivity.
 - **Step16:** چهار target طبقه‌بندی؛ انتخاب Top-30 هر باند با inner 7-fold univariate LDA/AUC در outer-train؛ گزارش window-level، recording-level و subject-level accuracy/variability.
