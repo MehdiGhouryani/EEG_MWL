@@ -42,7 +42,7 @@ meanA = zeros(nSet, 1);  meanB = zeros(nSet, 1);
 for i = 1:nSet
     a = T.Acc(T.Ver == "A" & T.Set == setOrder(i));
     b = T.Acc(T.Ver == "B" & T.Set == setOrder(i));
-    bestA(i) = max(a);  bestB(i) = max(b);
+    bestA(i) = max(a, [], 'omitnan');  bestB(i) = max(b, [], 'omitnan');
     meanA(i) = mean(a, 'omitnan');  meanB(i) = mean(b, 'omitnan');
 end
 C = table(setOrder', bestA, bestB, bestB - bestA, meanA, meanB, meanB - meanA, ...
