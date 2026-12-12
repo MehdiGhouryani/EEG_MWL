@@ -6,7 +6,7 @@
 - هر 35 فایل ZIP مرجع در مخزن وارد شده‌اند: 18 فایل MATLAB در ریشه و 17 تابع در `utils/`.
 - مراحل اصلی 1 تا 9 از طریق `run_all.m` اجرا می‌شوند.
 - مراحل 10 و 11 تشخیصی‌اند و جدا از `run_all.m` اجرا می‌شوند.
-- Step12 جدید برای سنجش حساسیت به نوع split و Step13 برای ساخت پنجره‌های 6s/4s اضافه شده‌اند؛ بخشی از نسخه‌ی اصلی v7 نیست.
+- Step12 جدید برای سنجش حساسیت به نوع split اضافه شده است؛ بخشی از نسخه‌ی اصلی v7 نیست. 6s/4s در مقاله پارامترهای sliding-window MVAR در SIFT هستند؛ مرحله‌ی SIFT هنوز پیاده‌سازی نشده است.
 - `harness_run_v6.m` و `harness_summarize_v6.m` نیز منتقل شده‌اند.
 - `prepare_data.m`, `run_selftest.m`, و `smoke_test_v7.m` در مخزن هستند.
 - فایل‌های اصلی موجود در ZIP با نسخه‌ی مرجع همسان‌سازی شده‌اند؛ اصلاحات بعدی باید در commitهای جداگانه انجام شوند.
@@ -31,7 +31,7 @@ MATLAB و Octave در محیط توسعه‌ی فعلی نصب نیستند؛ ب
 
 ## گام بعدی
 1. اجرای smoke/self-test روی MATLAB و رفع خطاهای واقعی.
-2. اجرای تست segmentation و Step13؛ سپس Step12 برای بررسی recording-level در برابر subject-level split.
+2. اجرای Step12 برای بررسی recording-level در برابر subject-level split.
 3. تثبیت baseline و افزودن تست‌های regression.
 4. پیاده‌سازی Statistical + PSD و سپس dDTF/SIFT مطابق مقاله.
 5. ارزیابی paper-style و subject-independent به‌صورت دو track مجزا.
