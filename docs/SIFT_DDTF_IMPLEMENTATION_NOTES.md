@@ -95,3 +95,12 @@ SIFT در `est_checkMVARParams` نسبت تعداد پارامترهای AR به
 
 ## اصل جلوگیری از نشت
 Top-30 selection و هرگونه scaling/tuning باید فقط روی outer training set انجام شود. در Step16، inner 7-fold LDA-AUC روی outer-train اجرا می‌شود؛ outer-test تنها برای پیش‌بینی نهایی استفاده می‌شود. Track window-random عمداً به‌عنوان diagnostic جدا باقی می‌ماند و نباید به‌عنوان subject-independent گزارش شود.
+## Pilot out-of-sample validation for ADMM (Step13a)
+
+A separate diagnostic, `step13a_mvar_oos_order_validation`, was added before the final SIFT MVAR stage. It is intentionally restricted to exactly two subjects and evaluates both conditions and preprocessing versions A/B. It samples nine approximately evenly spaced windows from the 37 overlapping 6 s / 4 s windows and compares candidate orders 1, 2 and 3.
+
+For each selected window, the first 80% of samples are the chronological training segment and the final 20% are held out. Temporal normalization statistics and the linear detrending transform are estimated only from training samples, then applied unchanged to the test samples. No taper is used in this prediction diagnostic; this is deliberate because the goal is one-step-ahead forecasting rather than reproducing the final tapered SIFT fit. The ADMM lambda is computed from the training design matrix using SIFT's own `0.1*lambda_max` rule, passed explicitly to `mvar_glADMM`, and recorded per fit.
+
+The score is mean per-channel NRMSE on the held-out samples, normalized by training-segment channel standard deviation. A zero-prediction baseline is reported alongside it. Positive relative improvement means the fitted VAR predicts better than that baseline. Predictions are one-step-ahead and use observed previous test samples as lag inputs.
+
+This pilot is not part of the paper's reported protocol, does not change Step13's AIC order selection, and is not evidence that the final full-window SIFT model is validated. Adjacent 6 s windows overlap by 2 s, so the nine window scores are dependent. The two-subject run is an implementation/diagnostic check only. If p=3 is the best candidate, it is a boundary result and the candidate range must be expanded before selecting an order.
