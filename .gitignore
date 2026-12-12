@@ -1,0 +1,14 @@
+data/STEW/*.txt
+eeglab/**
+!eeglab/README.md
+results/*
+!results/baseline/
+results/baseline/*
+!results/baseline/*.csv
+*.mat
+*.set
+*.fdt
+*.log
+*.asv
+.DS_Store
+Thumbs.db
