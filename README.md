@@ -7,7 +7,8 @@
 ## وضعیت پروژه
 
 - کد MATLAB نسخه v7 شامل 11 مرحله و توابع مشترک به مخزن منتقل شده است.
-- `run_all.m` مراحل 1 تا 9 را اجرا می‌کند؛ مراحل 10 و 11 و harness ابزارهای تشخیصی اختیاری‌اند.
+- `run_all.m` مراحل 1 تا 9 را اجرا می‌کند؛ مراحل 10 و 11 تشخیصی‌اند.
+- Step12 جدید، حساسیت نتایج به split recording-level در برابر subject-level را بررسی می‌کند و در runner اصلی نیست.
 - راهنمای اجرا: [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md).
 - وضعیت مهاجرت: [docs/MIGRATION_STATUS.md](docs/MIGRATION_STATUS.md).
 - ممیزی مقاله: [docs/REFERENCE_PAPER.md](docs/REFERENCE_PAPER.md).
