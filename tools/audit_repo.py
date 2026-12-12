@@ -108,6 +108,14 @@ for token in [
     if token not in step16:
         fail(f"Step16 missing evaluation contract: {token}")
 
+# Protect caller environment and keep classifier smoke data balanced.
+selftest = read("run_selftest.m")
+if "previousDataset = getenv('MWL_DATASET')" not in selftest or "onCleanup" not in selftest:
+    fail("run_selftest must restore the caller's MWL_DATASET value")
+envtest = read("step1_env_test.m")
+if "tr = [1:25 31:55]" not in envtest or "te = [26:30 56:60]" not in envtest:
+    fail("classifier environment smoke test must include both classes in train and test")
+
 # Catch stale instructions that previously referred to a deleted test or
 # claimed that the current repository had no dDTF implementation.
 markdown = "\n".join(
