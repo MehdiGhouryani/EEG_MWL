@@ -203,8 +203,8 @@ end
 
 % Non-symmetric VAR(2) control checks cross-channel orientation, lag-block
 % ordering and the multi-lag companion matrix (the diagonal AR(1) test cannot).
-A1multi = [0.45 0.12; -0.08 0.35];
-A2multi = [0.10 0.00; 0.04 0.08];
+A1multi = [0.55 0.25; -0.20 0.45];
+A2multi = [0.12 0.02; 0.04 0.10];
 AR2 = [A1multi A2multi];
 X2 = zeros(2,nTrain+nTest);
 X2(:,1:2) = randn(2,2);
@@ -212,9 +212,15 @@ for t = 3:size(X2,2)
     X2(:,t) = A1multi*X2(:,t-1) + A2multi*X2(:,t-2) + 0.5*randn(2,1);
 end
 score2 = mwl_mvar_oos_score(AR2,X2(:,1:nTrain),X2(:,nTrain+1:end));
+score2Transposed = mwl_mvar_oos_score( ...
+    [A1multi.' A2multi.'],X2(:,1:nTrain),X2(:,nTrain+1:end));
+score2Swapped = mwl_mvar_oos_score( ...
+    [A2multi A1multi],X2(:,1:nTrain),X2(:,nTrain+1:end));
 if ~(score2.testNRMSE < score2.baselineNRMSE && ...
+        score2.testNRMSE < score2Transposed.testNRMSE && ...
+        score2.testNRMSE < score2Swapped.testNRMSE && ...
         mwl_mvar_spectral_radius(AR2) < 1)
-    error('Non-symmetric VAR(2) prediction/stability positive control failed.');
+    error('Non-symmetric VAR(2) coefficient orientation, lag order or stability control failed.');
 end
 if abs(mwl_mvar_spectral_radius(A1)-0.65) > 1e-10 || ...
         mwl_mvar_spectral_radius(1.05*eye(2)) < 1
