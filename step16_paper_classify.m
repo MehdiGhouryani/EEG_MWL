@@ -86,7 +86,7 @@ for v = 1:numel(versions)
                             [chosen,edgeIdx,auc] = select_top_edges( ...
                                 Xconn(tr,bandCols),y(tr),bandCols,edgeMap,30, ...
                                 recordId(tr),subject(tr),track,nFold, ...
-                                cfg.seed + 10000*v + 1000*find(strcmp(tracks,track)) + 100*r + k);
+                                cfg.seed + 1000*find(strcmp(tracks,track)) + 100*r + k);
                             selectedByBand{b} = chosen;
                             selectionByBand{b} = selection_table(cfg.bandNames{b},edgeIdx,auc,edgeMap);
                         end
@@ -97,7 +97,7 @@ for v = 1:numel(versions)
                         tr,te,selectedByBand,selectionByBand,cfg);
                     % Pair classifier randomness across versions and make each
                     % outer-fold/target fit independently reproducible.
-                    rng(cfg.seed + 100000*v + 10000*find(strcmp(tracks,track)) + ...
+                    rng(cfg.seed + 10000*find(strcmp(tracks,track)) + ...
                         1000*r + 10*k + t,'twister');
                     pred = mwl_train_predict(target.model,Xtr,y(tr),Xte);
                     if numel(pred) ~= sum(te) || any(~isfinite(pred))
