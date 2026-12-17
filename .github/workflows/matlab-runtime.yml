@@ -11,7 +11,7 @@ on:
       integration:
         description: Run EEGLAB and synthetic pipeline integration
         type: boolean
-        default: false
+        default: true
       eeglab_ref:
         description: EEGLAB tag, branch or commit (integration only)
         type: string
@@ -44,18 +44,23 @@ jobs:
         uses: matlab-actions/run-command@v3
         with:
           command: step1_env_test(false)
-      - name: Install EEGLAB for integration
-        if: github.event_name == 'workflow_dispatch' && inputs.integration
+      - name: Install EEGLAB and required plugins
+        if: github.event_name != 'workflow_dispatch' || inputs.integration
         env:
-          EEGLAB_REF: ${{ inputs.eeglab_ref }}
+          EEGLAB_REF: ${{ inputs.eeglab_ref || 'develop' }}
         run: |
+          mkdir -p "$RUNNER_TEMP/mwl" eeglab/ci/plugins
           git clone --no-checkout https://github.com/sccn/eeglab.git eeglab/ci
           git -C eeglab/ci checkout --detach "$EEGLAB_REF"
           git -C eeglab/ci submodule update --init --recursive
-          mkdir -p "$RUNNER_TEMP/mwl"
-          git -C eeglab/ci rev-parse HEAD | tee "$RUNNER_TEMP/mwl/eeglab_commit.txt"
+          git clone --depth 1 https://github.com/sccn/ICLabel.git eeglab/ci/plugins/ICLabel
+          git clone --depth 1 https://github.com/sccn/dipfit.git eeglab/ci/plugins/dipfit
+          for repo in eeglab/ci eeglab/ci/plugins/ICLabel eeglab/ci/plugins/dipfit; do
+            printf '%s ' "$repo" >> "$RUNNER_TEMP/mwl/dependency_commits.txt"
+            git -C "$repo" rev-parse HEAD >> "$RUNNER_TEMP/mwl/dependency_commits.txt"
+          done
       - name: EEGLAB and synthetic integration
-        if: github.event_name == 'workflow_dispatch' && inputs.integration
+        if: github.event_name != 'workflow_dispatch' || inputs.integration
         uses: matlab-actions/run-command@v3
         with:
           command: step1_env_test; smoke_test_v7; run_selftest
@@ -69,6 +74,6 @@ jobs:
             results_SYNTH/*.txt
             results_SYNTH/logs/
             results_SYNTH/figures/
-            ${{ runner.temp }}/mwl/eeglab_commit.txt
+            ${{ runner.temp }}/mwl/dependency_commits.txt
           if-no-files-found: warn
           retention-days: 7
