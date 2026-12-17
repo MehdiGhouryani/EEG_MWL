@@ -44,3 +44,11 @@
 
 ## وضعیت اجرای واقعی
 MATLAB و Octave در محیط توسعه‌ی فعلی موجود نیستند؛ بنابراین تست syntax/runtime، EEGLAB/SIFT integration و Accuracy جدید تأیید نشده‌اند. baseline آرشیوی فقط مرجع مقایسه است، نه اجرای تازه.
+
+## کنترل‌های خودکار
+
+- GitHub Actions در `.github/workflows/static-audit.yml`، اسکریپت `tools/audit_repo.py` را روی push و pull request اجرا می‌کند.
+- ممیزی ایستا قرارداد 37 پنجره، ساختار خروجی validation در SIFT، schema خلاصه‌ی preprocessing، هویت cacheها، بازه‌ی Orderهای 1 تا 3، نسبت پارامتر به نمونه، ابعاد dDTF و سازگاری featureهای Step15/16 را کنترل می‌کند.
+- انتخاب edge در Step16 باید فقط از outer-train و با inner 7-fold انجام شود؛ قراردادهای گزارش window/recording/subject نیز بررسی می‌شوند.
+- `step1_env_test` علاوه بر بررسی محیط، تست‌های مصنوعی برای split گروهی، سیگنال flat، کنترل AR(1)/VAR(2)، ترتیب lagها و پایداری مدل دارد.
+- این کنترل‌ها اجرای MATLAB، EEGLAB، ICLabel، DIPFIT یا SIFT را انجام نمی‌دهند؛ تأیید runtime همچنان لازم است.

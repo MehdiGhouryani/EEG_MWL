@@ -89,4 +89,5 @@ STEW: 48 سوژه، 96 recording، 14 کانال، 128 Hz، 19,200 نمونه د
 - پروتکل مقاله: `docs/PAPER_PROTOCOL_REPRODUCTION.md`
 - طرح SIFT/dDTF: `docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md`
 - نقشه‌ی راه: `docs/EXPERIMENT_ROADMAP.md`
-- ممیزی ایستا: `docs/STATIC_AUDIT.md`
+- ممیزی فنی و تست‌های خودکار: `docs/IMPLEMENTATION_AUDIT.md`
+- مرور ادبیات: `docs/LITERATURE_REVIEW.md`
