@@ -49,10 +49,11 @@ jobs:
         env:
           EEGLAB_REF: ${{ inputs.eeglab_ref || 'develop' }}
         run: |
-          mkdir -p "$RUNNER_TEMP/mwl" eeglab/ci/plugins
+          mkdir -p "$RUNNER_TEMP/mwl" eeglab
           git clone --no-checkout https://github.com/sccn/eeglab.git eeglab/ci
           git -C eeglab/ci checkout --detach "$EEGLAB_REF"
           git -C eeglab/ci submodule update --init --recursive
+          mkdir -p eeglab/ci/plugins
           git clone --depth 1 https://github.com/sccn/ICLabel.git eeglab/ci/plugins/ICLabel
           git clone --depth 1 https://github.com/sccn/dipfit.git eeglab/ci/plugins/dipfit
           for repo in eeglab/ci eeglab/ci/plugins/ICLabel eeglab/ci/plugins/dipfit; do
