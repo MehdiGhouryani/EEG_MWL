@@ -16,7 +16,7 @@
 پیش‌نیازها، نصب EEGLAB/SIFT و جزئیات کامل در [راهنمای اجرا](docs/RUN_GUIDE.md) آمده است.
 
 ```matlab
-prepare_data('C:\\path\\to\\STEW Dataset.zip')
+prepare_data('C:\path\to\STEW Dataset.zip')
 step1_env_test
 run_selftest
 smoke_test_v7
