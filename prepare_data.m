@@ -2,15 +2,17 @@ function prepare_data(zipPath)
 % Unzip the downloaded STEW zip and copy subXX_lo/hi.txt (+ ratings.txt) into data\STEW.
 % Usage: prepare_data('C:\Users\you\Downloads\STEW Dataset.zip')
 cfg = setup_project(false);
+if ~strcmp(cfg.dataset,'STEW')
+    error('prepare_data:dataset','prepare_data requires STEW mode.');
+end
 mwl_log('INIT', 'prep');
 if nargin < 1 || ~isfile(zipPath)
     error('prepare_data:zip', 'Give the full path of the downloaded zip file.');
 end
 
-tmp = fullfile(tempdir, 'mwl_stew_unzip');
-if isfolder(tmp)
-    rmdir(tmp, 's');
-end
+tmp = tempname;
+mkdir(tmp);
+cleanup = onCleanup(@() rmdir(tmp,'s'));
 unzip(zipPath, tmp);
 hit = dir(fullfile(tmp, '**', 'sub*_*.txt'));
 if isempty(hit)                                  % the zip may contain another zip
@@ -34,7 +36,7 @@ rat = dir(fullfile(tmp, '**', 'ratings.txt'));
 if ~isempty(rat)
     copyfile(fullfile(rat(1).folder, rat(1).name), cfg.dataDir);
 end
-rmdir(tmp, 's');
+clear cleanup
 
 nNow = numel(dir(fullfile(cfg.dataDir, 'sub*_*.txt')));
 nExp = cfg.nSubjects * numel(cfg.conds);

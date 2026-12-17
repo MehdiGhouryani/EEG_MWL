@@ -23,6 +23,12 @@ smoke_test_v7
 ```
 `run_selftest` فقط داده‌ی مصنوعی می‌سازد و نتایج علمی تولید نمی‌کند؛ داده‌های واقعی را در `results/` تغییر نمی‌دهد.
 
+## GitHub Actions
+- Workflow `MATLAB runtime` تست‌های پایه را با `step1_env_test(false)` در R2024b و بدون نیاز به EEG واقعی یا EEGLAB اجرا می‌کند.
+- برای تست EEGLAB، از Actions → MATLAB runtime → Run workflow، گزینه integration را فعال کنید. EEGLAB با submoduleها نصب می‌شود؛ برای بازتولید، ref دقیق را مشخص کنید (پیش‌فرض develop آزمایشی است). commit وابستگی ثبت می‌شود.
+- اجرای integration شامل تست محیط، smoke و pipeline مصنوعی Steps2–6 است. خروجی CSV، log و شکل‌ها در artifact `matlab-synthetic-diagnostics` قرار می‌گیرند. داده مصنوعی نتیجه علمی نیست.
+- اجرای STEW/SIFT هنوز در این workflow فعال نیست: منبع مجاز دیتاست، نسخه SIFT و اعتبارسنجی runtime لازم است.
+
 ## اجرای داده‌ی واقعی
 ```matlab
 step2_load_STEW
@@ -39,7 +45,7 @@ step9_ica1hz
 run_all
 ```
 
-Step3 برای هر recording cache می‌سازد و در اجرای مجدد recordingهای cache شده را رد می‌کند. پیش از تغییر تنظیمات، tag و پوشه‌ی نتایج را کنترل کنید.
+Step2 فقط recordingهای با ابعاد صحیح و مقادیر finite را می‌پذیرد. Step3 cache را با تنظیمات پیش‌پردازش و زمان/اندازه فایل خام تطبیق می‌دهد؛ cacheهای قدیمی فاقد metadata یک‌بار بازسازی می‌شوند. ذخیره با فایل موقت انجام می‌شود؛ برای تغییر نسخه نرم‌افزار یا تغییرات داده با timestamp/size یکسان، cache را دستی پاک کنید.
 
 ## تحلیل‌های تشخیصی و پروتکل
 ```matlab

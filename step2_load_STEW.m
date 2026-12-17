@@ -37,13 +37,13 @@ for s = 1:cfg.nSubjects
         NCols(r)    = size(X, 2);
         NaNCount(r) = sum(isnan(X(:)));
 
-        if NCols(r) ~= cfg.nChannels || NaNCount(r) > 0
+        if NCols(r) ~= cfg.nChannels || any(~isfinite(X(:)))
             Status(r) = "bad";
-            mwl_log('ERROR', 'file=%s status=bad rows=%d cols=%d nan=%d', ...
+            mwl_log('ERROR', 'file=%s status=bad rows=%d cols=%d nan=%d (non-finite or channel mismatch)', ...
                 fname, NRows(r), NCols(r), NaNCount(r));
         elseif NRows(r) ~= cfg.nSamples
-            Status(r) = "warn";
-            mwl_log('WARN', 'file=%s status=warn rows=%d expected=%d', ...
+            Status(r) = "bad";
+            mwl_log('ERROR', 'file=%s status=bad rows=%d expected=%d', ...
                 fname, NRows(r), cfg.nSamples);
         else
             Status(r) = "ok";

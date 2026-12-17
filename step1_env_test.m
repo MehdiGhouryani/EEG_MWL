@@ -1,20 +1,18 @@
-function step1_env_test()
-% Step 1: check MATLAB, toolboxes, EEGLAB and every function the pipeline uses.
-cfg = setup_project(true);
+function step1_env_test(needEEGLAB)
+% Validate core MATLAB; optionally include EEGLAB/ICA integration.
+if nargin < 1, needEEGLAB = true; end
+cfg = setup_project(needEEGLAB);
 mwl_log('INIT', 'step1');
 t0 = tic;
 mwl_log('INFO', 'matlab=%s', version);
-try
+mwl_log('INFO', 'eeglab_tests=%d dataset=%s', needEEGLAB, cfg.dataset);
+if needEEGLAB
     mwl_log('INFO', 'eeglab=%s', eeg_getversion);
-catch
-    mwl_log('WARN', 'eeglab version not available');
 end
 
 tests = { ...
     'matlab_release',     @t_release; ...
     'toolboxes',          @t_toolboxes; ...
-    'eeglab_ica_iclabel', @t_eeglab_sample; ...
-    'preprocess_code',    @t_preprocess; ...
     'features_code',      @t_features; ...
     'classifiers_code',   @t_classifiers; ...
     'subject_metrics',    @t_subject_metrics; ...
@@ -23,6 +21,9 @@ tests = { ...
     'mvar_oos_helpers',   @t_mvar_oos_helpers; ...
     'misc_functions',     @t_misc ...
     };
+if needEEGLAB
+    tests = [tests; {'eeglab_ica_iclabel', @t_eeglab_sample; 'preprocess_code', @t_preprocess}];
+end
 
 nFail = 0;
 for i = 1:size(tests, 1)

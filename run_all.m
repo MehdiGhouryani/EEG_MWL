@@ -1,5 +1,5 @@
 function run_all()
-% Run the full pipeline in order. Every step can also be run on its own.
+% Run baseline steps 1-9. Paper replication steps are intentionally separate.
 setup_project(false);
 steps = {@step1_env_test, @step2_load_STEW, @step3_preprocess, ...
          @step4_features, @step5_classify, @step6_report, @step7_controls, @step8_confound, @step9_ica1hz};

@@ -2,7 +2,6 @@
 """Dependency-free repository contract checks; this does NOT execute MATLAB."""
 from pathlib import Path
 import re
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -291,11 +290,19 @@ if "tr = [1:25 31:55]" not in envtest or "te = [26:30 56:60]" not in envtest:
 
 # Catch stale instructions that previously referred to a deleted test or
 # claimed that the current repository had no dDTF implementation.
-markdown = "\n".join(
-    p.read_text(encoding="utf-8")
-    for p in ROOT.rglob("*.md")
-    if ".git" not in p.parts
-)
+docs = [*ROOT.glob('*.md'), *(ROOT / 'docs').rglob('*.md'),
+        ROOT / 'data/STEW/README.md', ROOT / 'eeglab/README.md']
+markdown = "\n".join(p.read_text(encoding='utf-8') for p in docs if p.is_file())
+for p in docs:
+    if not p.is_file():
+        continue
+    for link in re.findall(r'\]\(([^\s)]+)\)', p.read_text(encoding='utf-8')):
+        if '://' in link or link.startswith(('#','mailto:')):
+            continue
+        target = link.split('#',1)[0]
+        if target and not (p.parent / target).exists():
+            fail(f'broken relative link: {p.relative_to(ROOT)} -> {link}')
+
 if "test_window_segmentation" in markdown:
     fail("documentation references removed test_window_segmentation.m")
 if "نسخه‌ی فعلی dDTF/SIFT را پیاده‌سازی نکرده است" in markdown:

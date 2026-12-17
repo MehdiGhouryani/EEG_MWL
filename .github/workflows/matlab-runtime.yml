@@ -1,0 +1,74 @@
+name: MATLAB runtime
+
+on:
+  push:
+    branches: [main]
+    paths: ['**.m', '.github/workflows/matlab-runtime.yml']
+  pull_request:
+    paths: ['**.m', '.github/workflows/matlab-runtime.yml']
+  workflow_dispatch:
+    inputs:
+      integration:
+        description: Run EEGLAB and synthetic pipeline integration
+        type: boolean
+        default: false
+      eeglab_ref:
+        description: EEGLAB tag, branch or commit (integration only)
+        type: string
+        default: develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: matlab-runtime-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MWL_DATASET: SYNTH
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up MATLAB R2024b
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2024b
+          products: >-
+            Signal_Processing_Toolbox
+            Statistics_and_Machine_Learning_Toolbox
+            Wavelet_Toolbox
+      - name: Core MATLAB regression checks
+        uses: matlab-actions/run-command@v3
+        with:
+          command: step1_env_test(false)
+      - name: Install EEGLAB for integration
+        if: github.event_name == 'workflow_dispatch' && inputs.integration
+        env:
+          EEGLAB_REF: ${{ inputs.eeglab_ref }}
+        run: |
+          git clone --no-checkout https://github.com/sccn/eeglab.git eeglab/ci
+          git -C eeglab/ci checkout --detach "$EEGLAB_REF"
+          git -C eeglab/ci submodule update --init --recursive
+          mkdir -p "$RUNNER_TEMP/mwl"
+          git -C eeglab/ci rev-parse HEAD | tee "$RUNNER_TEMP/mwl/eeglab_commit.txt"
+      - name: EEGLAB and synthetic integration
+        if: github.event_name == 'workflow_dispatch' && inputs.integration
+        uses: matlab-actions/run-command@v3
+        with:
+          command: step1_env_test; smoke_test_v7; run_selftest
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matlab-synthetic-diagnostics
+          path: |
+            results_SYNTH/*.csv
+            results_SYNTH/*.txt
+            results_SYNTH/logs/
+            results_SYNTH/figures/
+            ${{ runner.temp }}/mwl/eeglab_commit.txt
+          if-no-files-found: warn
+          retention-days: 7

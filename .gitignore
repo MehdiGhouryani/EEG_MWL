@@ -1,15 +1,24 @@
-data/STEW/*.txt
-eeglab/**
-!eeglab/README.md
-results/*
-!results/baseline/
-results/baseline/*
-!results/baseline/*.csv
-!results/baseline/*.txt
+# Local data and generated outputs
+/data/STEW/*
+!/data/STEW/README.md
+/data/SYNTH/
+/eeglab/*
+!/eeglab/README.md
+/results/*
+!/results/baseline/
+/results/baseline/*
+!/results/baseline/*.csv
+!/results/baseline/*.txt
+/results_SYNTH/
+
+# MATLAB/Python temporary files
 *.mat
 *.set
 *.fdt
 *.log
 *.asv
+*.m~
+__pycache__/
+*.pyc
 .DS_Store
 Thumbs.db

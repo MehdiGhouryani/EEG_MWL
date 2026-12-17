@@ -6,6 +6,9 @@ cfg.dataset = getenv('MWL_DATASET');
 if isempty(cfg.dataset)
     cfg.dataset = 'STEW';
 end
+if ~ismember(cfg.dataset, {'STEW','SYNTH'})
+    error('mwl:config:dataset', 'MWL_DATASET must be STEW or SYNTH.');
+end
 
 % paths
 cfg.root      = fileparts(fileparts(mfilename('fullpath')));
@@ -23,6 +26,10 @@ cfg.figDir = fullfile(cfg.resultsDir, 'figures');
 cfg.fs        = 128;
 cfg.nSamples  = 150 * cfg.fs;
 cfg.nSubjects = 48;
+if strcmp(cfg.dataset, 'SYNTH')
+    cfg.nSubjects = 12;
+    cfg.nSamples = 30 * cfg.fs;
+end
 cfg.conds     = {'lo', 'hi'};
 cfg.chanNames = {'AF3','F7','F3','FC5','T7','P7','O1','O2','P8','T8','FC6','F4','F8','AF4'};
 cfg.nChannels = numel(cfg.chanNames);
@@ -103,11 +110,8 @@ cfg.nFold  = 7;                      % subject-wise folds
 cfg.nRep   = 5;                      % repeats of the k-fold split
 cfg.topK   = 150;                    % size of the top-K feature set
 
-% small setup for the synthetic self-test
 if strcmp(cfg.dataset, 'SYNTH')
-    cfg.nSubjects = 12;
-    cfg.nSamples  = 30 * cfg.fs;
-    cfg.nFold     = 4;
-    cfg.nRep      = 2;
+    cfg.nFold = 4;
+    cfg.nRep = 2;
 end
 end

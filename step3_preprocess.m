@@ -9,8 +9,14 @@ mwl_log('INFO', 'tag=%s useASR=%d filter=%.1f-%.0fHz nIC=%d eyeThresh=%.2f seed=
 
 mwl_require_file(fullfile(cfg.resultsDir, 'metadata_STEW.csv'), 'step2_load_STEW');
 M = readtable(fullfile(cfg.resultsDir, 'metadata_STEW.csv'));
-M = M(ismember(string(M.Status), ["ok", "warn"]), :);
+if height(M) ~= cfg.nSubjects * numel(cfg.conds) || any(string(M.Status) ~= "ok")
+    error('step3:metadata', 'Run Step2 successfully; all expected recordings must be valid.');
+end
 n = height(M);
+cacheConfig = struct('schema',1,'dataset',cfg.dataset,'fs',cfg.fs, ...
+    'nSamples',cfg.nSamples,'filterHz',cfg.filterHz,'useASR',cfg.useASR, ...
+    'asrBurst',cfg.asrBurst,'nIC',cfg.nIC,'eyeThresh',cfg.eyeThresh, ...
+    'seed',cfg.seed,'chanNames',{cfg.chanNames});
 mwl_log('INFO', 'recordings=%d cache=%s', n, cfg.cacheDir);
 
 infoAll = cell(n, 1);
@@ -23,6 +29,11 @@ for i = 1:n
     fname     = char(string(M.FileName(i)));
     cacheFile = fullfile(cfg.cacheDir, [erase(fname, '.txt') '.mat']);
 
+    sourceFile = fullfile(cfg.dataDir, fname);
+    source = dir(sourceFile);
+    if isempty(source) || source.isdir
+        error('step3:sourceMissing', 'Missing recording: %s. Run Step2 again.', fname);
+    end
     if isfile(cacheFile)
         try
             % Validate the complete cache contract without loading the large EEG matrices.
@@ -39,8 +50,12 @@ for i = 1:n
                 error('invalid cached data dimensions');
             end
             S = load(cacheFile, 'info');
-            if ~isfield(S.info, 'frontalRedPct') || ~isfield(S.info, 'samples') || ...
-                    S.info.samples ~= a.size(2)
+            infoFields = {'frontalRedPct','samples','nEye','maxEyeProb','asrPct', ...
+                'cacheConfig','sourceBytes','sourceDatenum'};
+            if ~all(isfield(S.info,infoFields)) || S.info.samples ~= a.size(2) || ...
+                    (~cfg.useASR && a.size(2) ~= cfg.nSamples) || ...
+                    ~isequaln(S.info.cacheConfig,cacheConfig) || ...
+                    S.info.sourceBytes ~= source.bytes || S.info.sourceDatenum ~= source.datenum
                 error('outdated or inconsistent cache metadata');
             end
             infoAll{i} = S.info;
@@ -54,13 +69,19 @@ for i = 1:n
 
     t1 = tic;
     try
-        X     = readmatrix(fullfile(cfg.dataDir, fname));
+        X = readmatrix(sourceFile);
+        if ~isequal(size(X),[cfg.nSamples,cfg.nChannels]) || any(~isfinite(X(:)))
+            error('step3:sourceInvalid', 'Recording changed or is invalid: %s', fname);
+        end
         out   = mwl_preprocess(cfg, X, fname);
         dataA = out.A;
         dataB = out.B;
         info  = rmfield(out, {'A', 'B'});
+        info.cacheConfig = cacheConfig;
+        info.sourceBytes = source.bytes;
+        info.sourceDatenum = source.datenum;
+        write_cache(cacheFile, dataA, dataB, info);
         infoAll{i} = info;
-        save(cacheFile, 'dataA', 'dataB', 'info', '-v7');
         nNew = nNew + 1;
         etaMin = toc(tStart) / nNew * (n - i) / 60;
         mwl_log('INFO', ['rec=%02d/%d file=%s status=done eyeICs=%d maxPeye=%.2f ' ...
@@ -102,4 +123,17 @@ if nFail > 0
     error('step3:failed', '%d recording(s) failed. Fix the cause and re-run (cache is kept).', nFail);
 end
 mwl_log('INFO', 'STEP 3 DONE');
+end
+
+function write_cache(cacheFile,dataA,dataB,info)
+% Commit the cache only after a complete save.
+tmp = [tempname(fileparts(cacheFile)) '.mat'];
+cleanup = onCleanup(@() remove_temp(tmp));
+save(tmp,'dataA','dataB','info','-v7');
+[ok,msg] = movefile(tmp,cacheFile,'f');
+if ~ok, error('step3:cacheWrite','%s',msg); end
+end
+
+function remove_temp(tmp)
+if isfile(tmp), delete(tmp); end
 end

@@ -50,4 +50,6 @@ run_all
 
 ## کنترل کیفیت
 
-GitHub Actions، اسکریپت `tools/audit_repo.py` را روی push و pull request اجرا می‌کند. این کنترل‌ها قراردادهای ایستا را می‌سنجند و جای اجرای MATLAB/EEGLAB/SIFT را نمی‌گیرند.
+- [Static audit](https://github.com/MehdiGhouryani/EEG_MWL/actions/workflows/static-audit.yml): قراردادهای مخزن.
+- [MATLAB runtime](https://github.com/MehdiGhouryani/EEG_MWL/actions/workflows/matlab-runtime.yml): اجرای واقعی تست‌های پایه در MATLAB R2024b روی تغییرات کد؛ اجرای دستی با `integration=true` برای EEGLAB و داده مصنوعی. خروجی‌ها در Artifacts قرار می‌گیرند.
+- داده واقعی STEW و اجرای SIFT هنوز جداگانه نیازمند آماده‌سازی و اعتبارسنجی هستند.
