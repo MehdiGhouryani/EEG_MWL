@@ -1,5 +1,7 @@
-function summary = run_optimize()
+function summary = run_optimize(phase)
 % Compare fixed references with grouped, nested model selection.
+if nargin==0, phase = 1; end
+validateattributes(phase,{'numeric'},{'scalar','integer','>=',1,'<=',2});
 cfg = setup_project(false);
 old = rng;
 restore = onCleanup(@() rng(old));
@@ -16,12 +18,17 @@ assert(isequal(string(D.featNames(:))',mwl_feature_names(cfg)), 'Feature schema 
 assert(isequal(size(D.FA),[n numel(D.featNames)]) && isequal(size(D.FA),size(D.FB)) ...
     && all(isfinite(D.FA(:))) && all(isfinite(D.FB(:))), 'Invalid feature matrix.');
 [X,names,kind] = candidates(D,cfg);
+previous = numel(names);
+if phase==2
+    [X,names,kind] = extend_bank(X,names,kind,D,cfg,file);
+end
 outer = mwl_make_folds(id,cfg.nFold,cfg.nRep,cfg.seed);
 u = unique(id);
 rng(cfg.seed,'twister');
 held = u(randperm(numel(u),round(0.30*numel(u))));
 tracks = ["nested";"holdout"];
 methods = ["A_all_NN","A_gamma_NN","B_gamma_NN","selected","vote3"];
+if phase==2, methods = [methods,"phase1","A_spectral_linear"]; end
 scores = cell(2,1);
 predictions = cell(2,1);
 choices = cell(2,1);
@@ -70,6 +77,12 @@ for t = 1:2
             end
             out(te,4,r) = q(:,1);
             out(te,5,r) = double(sum(q,2)>=2);
+            if phase==2
+                [~,prior] = max(hit(1:previous));
+                fixed = find(names=="A_spectral_linear",1);
+                out(te,6,r) = fit_one(X{prior}(tr,:),y(tr),X{prior}(te,:),kind(prior),seed);
+                out(te,7,r) = fit_one(X{fixed}(tr,:),y(tr),X{fixed}(te,:),kind(fixed),seed);
+            end
             N = numel(names);
             details{(r-1)*K+k} = table(repmat(r,N,1),repmat(k,N,1),names, ...
                 100*hit/nnz(tr),order(1)==(1:N)',ismember((1:N)',top), ...
@@ -88,10 +101,27 @@ for t = 1:2
 end
 summary = vertcat(scores{:});
 folder = fullfile(cfg.resultsDir,['optimization_' cfg.tag]);
+if phase==2
+    folder = fullfile(cfg.resultsDir,['optimization_v2_' cfg.tag]);
+    summary.VsPhase1PP = zeros(height(summary),1);
+    for j = 1:numel(tracks)
+        rows = summary.Track==tracks(j);
+        summary.VsPhase1PP(rows) = summary.Accuracy(rows)-summary.Accuracy(rows & summary.Method=="phase1");
+    end
+end
 if ~isfolder(folder), mkdir(folder); end
 for t = 1:2
     writetable(predictions{t},fullfile(folder,tracks(t)+"_predictions.csv"));
     writetable(choices{t},fullfile(folder,tracks(t)+"_selection.csv"));
+end
+if phase==2
+    P = predictions{1};
+    bySubject = @(p) 100*accumarray(P.Subject,double(p==P.Label),[],@mean);
+    A = bySubject(P.phase1);
+    B = bySubject(P.selected);
+    paired = table(u,A,B,B-A,'VariableNames',{'Subject','Phase1','Phase2','DeltaPP'});
+    writetable(paired,fullfile(folder,'paired_subjects.csv'));
+    fprintf('[opt] subjects improved=%d tied=%d worse=%d\n',sum(B>A),sum(B==A),sum(B<A));
 end
 writetable(summary,fullfile(folder,'summary.csv'));
 disp(summary);
@@ -145,7 +175,28 @@ else
         A = A(:,ix);
         B = B(:,ix);
     end
+    if kind=="mrmr" || kind=="relief"
+        if kind=="mrmr"
+            rank = fscmrmr(A,y);
+        else
+            rank = relieff(A,y,3,'method','classification');
+        end
+        cols = rank(1:min(24,numel(rank)));
+        A = A(:,cols);
+        B = B(:,cols);
+    end
+    d = size(A,2);
     switch kind
+        case "smallNN"
+            model = fitcnet(A,y,'LayerSizes',[16 4],'Lambda',0.05,'IterationLimit',500);
+        case {"weakC","strongC"}
+            C = 0.1;
+            if kind=="strongC", C = 10; end
+            model = fitcsvm(A,y,'KernelFunction','linear','BoxConstraint',C/d);
+        case {"wide","narrow"}
+            scale = 2;
+            if kind=="narrow", scale = 0.5; end
+            model = fitcsvm(A,y,'KernelFunction','gaussian','KernelScale',scale*sqrt(d),'BoxConstraint',4);
         case "regNN"
             model = fitcnet(A,y,'LayerSizes',10,'Lambda',0.01,'IterationLimit',500);
         case "rbf"
@@ -173,4 +224,49 @@ for j = 1:numel(methods)
 end
 T = [table(repmat(track,numel(methods),1),methods','VariableNames',{'Track','Method'}), ...
     array2table(values,'VariableNames',{'Accuracy','Precision','Recall','F1','DeltaPP'})];
+end
+
+function [X,names,kind] = extend_bank(X,names,kind,D,cfg,file)
+n = height(D.meta);
+base = dir(file);
+for i = 1:n
+    filename = sprintf('sub%02d_%s.txt',D.meta.Subject(i),cfg.conds{D.meta.Label(i)+1});
+    assert(strcmp(string(D.meta.FileName(i)),filename),'Feature metadata mismatch: %s',filename);
+    path = fullfile(cfg.cacheDir,[filename(1:end-4) '.mat']);
+    mwl_require_file(path,'step3_preprocess');
+    entry = dir(path);
+    assert(entry.datenum<=base.datenum,'Cache newer than features. Rerun step4_features.');
+    L = load(path,'dataA','dataB','info');
+    assert(isequal(L.info.cacheConfig.chanNames,cfg.chanNames) && ...
+        L.info.cacheConfig.fs==cfg.fs,'Unexpected EEG cache settings.');
+    for j = 1:2
+        if j==1, signal = L.dataA; else, signal = L.dataB; end
+        [s,r,g] = mwl_window_bank(cfg,signal);
+        if i==1 && j==1
+            S = zeros(n,numel(s),2);
+            R = zeros(n,numel(r),2);
+            G = zeros(n,numel(g),2);
+        end
+        S(i,:,j) = s;
+        R(i,:,j) = r;
+        G(i,:,j) = g;
+    end
+    if mod(i,8)==0, fprintf('[opt] windows %d/%d\n',i,n); end
+end
+for j = 1:2
+    versions = ["A","B"];
+    v = versions(j);
+    spectral = X{find(names==v+"_spectral_linear",1)};
+    fused = [spectral S(:,:,j) R(:,:,j)];
+    relative = S(:,(1:5*cfg.nChannels)+10*cfg.nChannels,j);
+    bank = {spectral,spectral,spectral,spectral,S(:,:,j),R(:,:,j),fused,fused, ...
+            G(:,:,j),G(:,:,j),relative,relative};
+    labels = ["spectral_C01";"spectral_C10";"spectral_rbf2";"spectral_rbf05"; ...
+        "window";"ratios";"fusion";"fusion_rbf";"filtered_gamma_NN"; ...
+        "filtered_gamma_smallNN";"window_mrmr";"window_relief"];
+    X = [X bank]; %#ok<AGROW>
+    names = [names;v+"_"+labels]; %#ok<AGROW>
+    kind = [kind;"weakC";"strongC";"wide";"narrow";"linear";"linear"; ...
+        "linear";"rbf";"gamma";"smallNN";"mrmr";"relief"]; %#ok<AGROW>
+end
 end

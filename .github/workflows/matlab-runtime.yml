@@ -97,6 +97,26 @@ jobs:
             assert(isequal(P.A_all_NN,double(reshape(L.predAll{1}(:,6,2,:),[],1))));
             assert(isequal(P.B_gamma_NN,double(reshape(L.predAll{2}(:,5,2,:),[],1))));
             assert(all(ismember(P.selected,[0 1])) && all(ismember(P.vote3,[0 1])))
+      - name: Check filtered bands and nested phase two
+        if: github.event_name != 'workflow_dispatch' || inputs.integration
+        uses: matlab-actions/run-command@v3
+        with:
+          command: >-
+            cfg = setup_project(false);
+            tone = sin(2*pi*10*(0:cfg.nSamples-1)/cfg.fs);
+            [spec,rat,gam] = mwl_window_bank(cfg,repmat(tone,cfg.nChannels,1));
+            [~,peak] = max(reshape(spec(1:70),14,5),[],2);
+            assert(all(peak==3) && numel(spec)==280 && numel(rat)==112 && numel(gam)==140);
+            S = run_optimize(2);
+            root = fullfile(cfg.resultsDir,['optimization_v2_' cfg.tag]);
+            old = readtable(fullfile(cfg.resultsDir,['optimization_' cfg.tag],'nested_predictions.csv'));
+            P = readtable(fullfile(root,'nested_predictions.csv'));
+            Q = readtable(fullfile(root,'nested_selection.csv'));
+            T = readtable(fullfile(root,'paired_subjects.csv'));
+            assert(isequal(P.phase1,old.selected) && isequal(P.Fold,old.Fold));
+            assert(height(Q)==41*cfg.nFold*cfg.nRep && height(S)==14);
+            assert(height(T)==cfg.nSubjects && all(isfinite(S.Accuracy)));
+            assert(abs(mean(T.DeltaPP)-S.VsPhase1PP(S.Track=="nested" & S.Method=="selected"))<1e-8)
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
