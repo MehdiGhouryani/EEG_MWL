@@ -7,6 +7,10 @@
 /eeglab/*
 !/eeglab/README.md
 /results/*
+!/results/final/
+/results/final/*
+!/results/final/README.md
+!/results/final/summary.csv
 !/results/baseline/
 /results/baseline/*
 !/results/baseline/*.csv
