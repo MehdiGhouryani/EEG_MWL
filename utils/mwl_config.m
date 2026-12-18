@@ -15,6 +15,13 @@ cfg.root      = fileparts(fileparts(mfilename('fullpath')));
 cfg.eeglabDir = fullfile(cfg.root, 'eeglab');
 cfg.dataDir   = fullfile(cfg.root, 'data', cfg.dataset);
 if strcmp(cfg.dataset, 'STEW')
+    nested = fullfile(cfg.dataDir,'STEW Dataset');
+    if ~isempty(dir(fullfile(nested,'sub*_*.txt')))
+        if ~isempty(dir(fullfile(cfg.dataDir,'sub*_*.txt')))
+            error('mwl:config:duplicateSTEW','Keep recordings in only one folder: %s or %s.',cfg.dataDir,nested);
+        end
+        cfg.dataDir = nested;
+    end
     cfg.resultsDir = fullfile(cfg.root, 'results');
 else
     cfg.resultsDir = fullfile(cfg.root, ['results_' cfg.dataset]);

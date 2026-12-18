@@ -7,10 +7,11 @@ if ~strcmp(cfg.dataset,'STEW')
 end
 mwl_log('INIT', 'prep');
 if nargin == 0
-    archives = dir(fullfile(cfg.dataDir,'*.zip'));
+    zipDir = fullfile(cfg.root,'data','STEW');
+    archives = dir(fullfile(zipDir,'*.zip'));
     archives = archives(~[archives.isdir]);
     if numel(archives) ~= 1
-        error('prepare_data:zip','Place one STEW ZIP in %s or call prepare_data(zipPath).',cfg.dataDir);
+        error('prepare_data:zip','Place one STEW ZIP in %s or call prepare_data(zipPath).',zipDir);
     end
     zipPath = fullfile(archives.folder,archives.name);
 elseif ~isfile(zipPath)

@@ -75,7 +75,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.integration
         uses: matlab-actions/run-command@v3
         with:
-          command: setenv('MWL_DATASET','STEW'); prepare_data; T = step2_load_STEW(); assert(height(T)==96 && all(T.Status=="ok"))
+          command: setenv('MWL_DATASET','STEW'); prepare_data; T = step2_load_STEW(); assert(height(T)==96 && all(T.Status=="ok")); folder = fullfile('data','STEW','STEW Dataset'); mkdir(folder); movefile(fullfile('data','STEW','sub*_*.txt'),folder); cfg = setup_project(false); assert(strcmp(cfg.dataDir,fullfile(pwd,folder))); assert(isequal(T,step2_load_STEW()))
       - name: EEGLAB and synthetic integration
         if: github.event_name != 'workflow_dispatch' || inputs.integration
         uses: matlab-actions/run-command@v3
