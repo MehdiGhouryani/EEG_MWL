@@ -1,51 +1,26 @@
 # راهنمای اجرای EEG_MWL
 
-## پیش‌نیازها
-- MATLAB R2021a یا جدیدتر؛ نسخه‌ی استفاده‌شده در اجرای قبلی R2024b گزارش شده است.
-- Signal Processing Toolbox، Statistics and Machine Learning Toolbox، Wavelet Toolbox.
-- EEGLAB با ICLabel و DIPFIT؛ SIFT 1.6 برای Steps13–14 و استخراج dDTF.
-- دیتاست STEW از صفحه‌ی رسمی IEEE DataPort: https://ieee-dataport.org/open-access/stew-simultaneous-task-eeg-workload-dataset
+[شروع سریع، دریافت داده و خروجی‌ها](../README.md)
 
-## آماده‌سازی
-1. مخزن را clone یا ZIP آن را دانلود کنید.
-2. EEGLAB را در پوشه‌ی `eeglab/` قرار دهید یا در MATLAB path اضافه کنید.
-3. فایل ZIP دیتاست را آماده کنید:
-   ```matlab
-   prepare_data('C:\path\to\STEW Dataset.zip')
-   ```
-4. MATLAB Current Folder را روی ریشه‌ی پروژه بگذارید.
+## اجرای محلی و رفع خطا
 
-## تست اولیه
+- در MATLAB از پوشهٔ حاوی `run_all.m` شروع کنید. با `ver` نصب سه جعبه‌ابزار و با `system('git --version')` دسترسی به Git را بررسی کنید.
+- `run_all` برای دادهٔ واقعی است. اگر قبلاً حالت مصنوعی را فعال کرده‌اید، `setenv('MWL_DATASET','STEW')` را اجرا کنید.
+- اگر ZIP در Downloads است، دستور زیر فایل‌ها را در محل درست می‌گذارد و فایل‌های هم‌نام را جایگزین می‌کند. نام و مسیر را مطابق فایل خود تغییر دهید.
+
 ```matlab
-step1_env_test
-run_selftest
-smoke_test_v7
-```
-`run_selftest` فقط داده‌ی مصنوعی می‌سازد و نتایج علمی تولید نمی‌کند؛ داده‌های واقعی را در `results/` تغییر نمی‌دهد.
-
-## GitHub Actions
-- Workflow `MATLAB runtime` تست‌های پایه را با `step1_env_test(false)` در R2024b و بدون نیاز به EEG واقعی یا EEGLAB اجرا می‌کند.
-- برای تست EEGLAB، از Actions → MATLAB runtime → Run workflow، گزینه integration را فعال کنید. EEGLAB با submoduleها نصب می‌شود؛ برای بازتولید، ref دقیق را مشخص کنید (پیش‌فرض develop آزمایشی است). commit وابستگی ثبت می‌شود.
-- اجرای integration شامل تست محیط، smoke و pipeline مصنوعی Steps2–6 است. خروجی CSV، log و شکل‌ها در artifact `matlab-synthetic-diagnostics` قرار می‌گیرند. داده مصنوعی نتیجه علمی نیست.
-- اجرای STEW/SIFT هنوز در این workflow فعال نیست: منبع مجاز دیتاست، نسخه SIFT و اعتبارسنجی runtime لازم است.
-
-## اجرای داده‌ی واقعی
-```matlab
-step2_load_STEW
-step3_preprocess
-step4_features
-step5_classify
-step6_report
-step7_controls
-step8_confound
-step9_ica1hz
-```
-یا پس از موفقیت تست‌ها:
-```matlab
+prepare_data('C:\Users\Me\Downloads\STEW Dataset.zip')
 run_all
 ```
 
-Step2 فقط recordingهای با ابعاد صحیح و مقادیر finite را می‌پذیرد. Step3 cache را با تنظیمات پیش‌پردازش و زمان/اندازه فایل خام تطبیق می‌دهد؛ cacheهای قدیمی فاقد metadata یک‌بار بازسازی می‌شوند. ذخیره با فایل موقت انجام می‌شود؛ برای تغییر نسخه نرم‌افزار یا تغییرات داده با timestamp/size یکسان، cache را دستی پاک کنید.
+- برای بررسی مستقل فایل‌های استخراج‌شده، `step2_load_STEW` را اجرا کنید. در `results/metadata_STEW.csv` باید ۹۶ ردیف با وضعیت ok ببینید. هر فایل ۱۹۲۰۰ نمونه × ۱۴ کانال با مقادیر متناهی دارد. فایل‌های ناقص را با `prepare_data` از یک ZIP کامل بازیابی کنید.
+- اگر EEGLAB از قبل روی Path یا در `eeglab/` باشد، برنامه آن را تغییر نمی‌دهد. در صورت مشکل، `which eeglab -all` را بررسی کنید. برای نصب آفلاین [راهنمای وابستگی‌ها](../eeglab/README.md) را ببینید.
+- بعد از قطع اجرا، دوباره `run_all` را فراخوانی کنید. مرحلهٔ ۳ مشخصات فایل و تنظیمات را با کش تطبیق می‌دهد. در صورت تغییر نسخهٔ EEGLAB یا تغییر محتوا با اندازه و زمان یکسان، پوشهٔ `results/preproc_asr0_eye050` را پیش از اجرا به بیرون پروژه منتقل کنید. مرحلهٔ ۹ ICA را دوباره محاسبه می‌کند.
+- برای عیب‌یابی پس از نصب EEGLAB، `step1_env_test`، `smoke_test_v7` و `run_selftest` در دسترس‌اند. اجرای عادی به فراخوانی جداگانهٔ این تست‌ها نیاز ندارد.
+
+## GitHub Actions
+
+در تغییرات MATLAB، اجرای پیش‌فرض شامل آزمون‌های پایه، نصب نسخهٔ ثابت EEGLAB با افزونه‌ها، smoke test و پردازش مصنوعی است. در اجرای دستی با integration=false فقط آزمون‌های پایه اجرا می‌شوند. [اجرای موفق قبلی](https://github.com/MehdiGhouryani/EEG_MWL/actions/runs/50147766159) مراحل ۲ تا ۶ را با دادهٔ مصنوعی پوشش داد. خروجی‌های آزمایشی از داده و نتایج واقعی جدا هستند.
 
 ## تحلیل‌های تشخیصی و پروتکل
 ```matlab

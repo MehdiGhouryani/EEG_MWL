@@ -1,6 +1,5 @@
 # وضعیت پروژه EEG_MWL
 
-آخرین بازبینی ایستا: 2026-12-12  
 مخزن: https://github.com/MehdiGhouryani/EEG_MWL (branch: main)
 
 ## هدف
@@ -9,7 +8,7 @@
 مرجع مقاله: https://doi.org/10.1109/NCIM65934.2025.11159948
 
 ## وضعیت پیاده‌سازی
-- **نسخه‌ی پایه v7:** Steps1–11 و 17 تابع مشترک در مخزن وجود دارند؛ `run_all.m` فقط Steps1–9 را اجرا می‌کند.
+- **نسخه‌ی پایه v7:** Steps1–11 و توابع مشترک در مخزن وجود دارند؛ `run_all.m` فقط Steps1–9 را اجرا می‌کند.
 - **Step12:** تحلیل حساسیت split در سطح recording در برابر subject.
 - **Feature boundary fix:** مرز 45Hz در PSD باند Gamma اکنون inclusive است و با Step15/dDTF هماهنگ شده؛ Step1 تست اختصاصی برای این bin دارد.
 - **Step13a:** آزمایش pilot مستقل Group Lasso ADMM برای پیش‌بینی خارج از نمونه؛ دقیقاً دو subject، هر دو condition، نسخه‌های A/B، 9 پنجره‌ی منتخبِ غیرهم‌پوشان از 37 پنجره، Orderهای 1–3 و split زمانی 80/20؛ پنجره‌ها درون recordingهای یکسان قرار دارند و تکرار مستقل recording-level نیستند. transform فقط روی train fit می‌شود؛ همگرایی primal/dual و پایداری companion matrix کنترل می‌شوند؛ زمان تغییر preprocessing cache و SIFT config tag در raw CSV ثبت می‌شوند. خطای preprocessing هر پنجره به‌صورت failure همان پنجره ثبت می‌شود و نام خروجی بر اساس پیکربندی pilot یکتا است. Step1 کنترل مصنوعی VAR(2) غیرمتقارن برای کشف transpose اشتباه ضرایب و جابه‌جایی ترتیب lagها دارد. تعداد نقاط زمانی رگرسیون پس از lag loss و نسبت ضرایب dense VAR به نقاط زمانی train ثبت می‌شود؛ برای p=1/2/3 حدود 0.320/0.641/0.962 است. این نسبت، تعداد سطرهای اسکالر ماتریس بلوکی ADMM نیست و sparsity مؤثر را لحاظ نمی‌کند. نرخ همگرایی فقط از اجرای واقعی Solver و نرخ پایداری فقط از مدل‌های همگرا محاسبه می‌شود؛ نرخ score نسبت به کل تلاش‌هاست. Summary حتی در صورت نبود fit معتبر نیز ساخته می‌شود و تعداد تلاش‌ها، همگرایی، پایداری، موارد ناپایدار و شکست‌ها را گزارش می‌کند؛ NRMSE فقط برای fitهای معتبر محاسبه می‌شود. Summaryهای Step13a به تفکیک subject گزارش می‌شوند تا تفاوت فردی پنهان نشود. این diagnostic فقط با config صریح Group Lasso (ADMM) و range برابر 1–3 اجرا می‌شود؛ AIC و fit نهایی Step13 را تغییر نمی‌دهد. Step3 ستون canonical `Condition` می‌نویسد و Step13/13a برای summaryهای قدیمی `Cond` را نیز می‌پذیرند.
@@ -72,10 +71,10 @@ STEW: 48 سوژه، 96 recording، 14 کانال، 128 Hz، 19,200 نمونه د
 - پروتکل outer 70/30 مقاله هنوز در Step16 پیاده‌سازی نشده است؛ ابهام 70/30 و 7-fold در `docs/PAPER_PROTOCOL_REPRODUCTION.md` ثبت شده است.
 
 ## محدودیت‌های اجرا
-در محیط فعلی MATLAB و Octave نصب نیستند؛ SIFT/EEGLAB runtime نیز در دسترس نیست. بنابراین syntax/runtime execution، مدل‌های MVAR، dDTF، و Accuracy جدید تأیید نشده‌اند. برای تأیید واقعی باید `step1_env_test`، `run_selftest`، `smoke_test_v7` و سپس Steps12–16 در MATLAB/SIFT اجرا شوند.
+[اجرای آزمایشی MATLAB R2024b](https://github.com/MehdiGhouryani/EEG_MWL/actions/runs/50147766159) شامل ۱۱ تست محیط، smoke test و مراحل ۲ تا ۶ روی دادهٔ مصنوعی موفق بود. اعتبارسنجی روی STEW و اجرای SIFT جداگانه لازم است.
 
 ## اولویت‌های بعدی
-1. اجرای MATLAB smoke/self-test و اصلاح خطاهای واقعی.
+1. اجرای محلی `run_all` با ۹۶ فایل STEW و بررسی NValid و کنترل‌های مراحل ۷ تا ۹.
 2. اجرای Step13a روی دو subject و بررسی خروجی OOS برای p=1–3؛ اگر بهترین Order روی مرز بازه باشد، دامنه‌ی بعدی باید گسترش یابد.
 3. اجرای Step13 و تأیید رفتار guard جدید برای Vieira-Morf؛ order با ratio بالاتر از 1 دیگر fit نمی‌شود.
 4. اجرای SIFT preflight و آزمایش MVAR با rank و parameter-ratio گزارش‌شده؛ مقایسه‌ی estimatorهای regularized در برابر Vieira-Morf.

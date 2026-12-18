@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   runtime:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
       MWL_DATASET: SYNTH
@@ -60,11 +60,27 @@ jobs:
             printf '%s ' "$repo" >> "$RUNNER_TEMP/mwl/dependency_commits.txt"
             git -C "$repo" rev-parse HEAD >> "$RUNNER_TEMP/mwl/dependency_commits.txt"
           done
+      - name: Build isolated ZIP fixture for the STEW importer
+        if: github.event_name != 'workflow_dispatch' || inputs.integration
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile, ZIP_DEFLATED
+          row = " ".join(map(str, range(14))) + "\n"
+          with ZipFile("data/STEW/fixture.zip", "x", ZIP_DEFLATED) as z:
+              for i in range(1, 49):
+                  for state in ("lo", "hi"):
+                      z.writestr(f"nested/sub{i:02}_{state}.txt", row * 19200)
+          PY
+      - name: Validate ZIP import on generated files
+        if: github.event_name != 'workflow_dispatch' || inputs.integration
+        uses: matlab-actions/run-command@v3
+        with:
+          command: setenv('MWL_DATASET','STEW'); prepare_data; T = step2_load_STEW(); assert(height(T)==96 && all(T.Status=="ok"))
       - name: EEGLAB and synthetic integration
         if: github.event_name != 'workflow_dispatch' || inputs.integration
         uses: matlab-actions/run-command@v3
         with:
-          command: step1_env_test; smoke_test_v7; run_selftest
+          command: step1_env_test; smoke_test_v7; run_selftest; step7_controls; step8_confound; step9_ica1hz
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4

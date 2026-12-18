@@ -81,6 +81,7 @@ for r = 1:cfg.nRep
                 cols = 1:nTot;
             end
             for m = 1:nM
+                rng(cfg.seed + 10000*r + 1000*k + 100*s + m,'twister');
                 predC(te, s, m, r) = mwl_train_predict(cfg.models{m}, ...
                     FC(tr, cols), y(tr), FC(te, cols));
             end
@@ -94,6 +95,9 @@ setNames = [cfg.bandNames, {'all'}];
 aA = mwl_subject_acc(P.predAll{1}, y, subj, 1:nS);
 aB = mwl_subject_acc(P.predAll{2}, y, subj, 1:nS);
 aC = mwl_subject_acc(predC, y, subj, 1:nS);
+if any(~isfinite(predC(:)))
+    mwl_log('WARN','C missing predictions=%d; inspect failed fits',nnz(~isfinite(predC)));
+end
 d  = aC - aA;
 pO = signrank(aC, aA);
 rng(cfg.seed);

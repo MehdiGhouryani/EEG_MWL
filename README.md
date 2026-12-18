@@ -1,55 +1,54 @@
-# EEG Mental Workload Classification (STEW)
+# EEG_MWL | طبقه‌بندی بار ذهنی با EEG
 
-پروژه‌ی بازتولید مقاله‌ی NCIM 2025 و بررسی روش‌های افزایش دقت طبقه‌بندی بار ذهنی با سیگنال EEG و دیتاست STEW.
+این پروژه روی دیتاست STEW اثر حذف مؤلفه‌های چشمی را در طبقه‌بندی بار ذهنی بررسی می‌کند. [مقالهٔ مرجع Hasan و همکاران](https://doi.org/10.1109/NCIM65934.2025.11159948)
 
-**مقاله‌ی مرجع:** Hasan et al. (2025), *A Comparative Analysis on Different Feature Extraction Techniques for EEG-based Mental Workload Classification* — [DOI](https://doi.org/10.1109/NCIM65934.2025.11159948).
+## اجرای محلی با MATLAB
 
-## وضعیت فعلی
+۱. با Git پروژه را دریافت کنید. مسیر کوتاهی مانند `C:\EEG_MWL` مناسب است.
 
-- مراحل MATLAB از Step1 تا Step16 در مخزن موجودند؛ Step13a یک آزمایش تشخیصی مستقل است.
-- `run_all.m` مراحل 1 تا 9 را اجرا می‌کند؛ مراحل دیگر طبق راهنمای اجرا جداگانه‌اند.
-- کدهای SIFT/MVAR/dDTF هنوز در MATLAB و SIFT 1.6 اجرای واقعی و اعتبارسنجی نشده‌اند؛ بنابراین Accuracy جدیدی برای آن‌ها ادعا نمی‌شود.
-- بهترین نتایج آرشیوی نسخه‌ی پایه: A = **76.875%** با SVM و B = **75.000%** با LDA. این اعداد اجرای مجدد محسوب نمی‌شوند.
+```bash
+git clone https://github.com/MehdiGhouryani/EEG_MWL.git
+```
 
-## شروع سریع
+۲. [فایل ZIP دیتاست STEW از IEEE DataPort](https://ieee-dataport.org/open-access/stew-simultaneous-task-eeg-workload-dataset) را بدون استخراج در پوشهٔ زیر بگذارید. نام فایل مهم نیست. فقط یک ZIP در پوشه باشد.
 
-پیش‌نیازها، نصب EEGLAB/SIFT و جزئیات کامل در [راهنمای اجرا](docs/RUN_GUIDE.md) آمده است.
+```text
+EEG_MWL/
+  data/STEW/
+    README.md
+    STEW Dataset.zip
+  run_all.m
+```
+
+۳. در MATLAB پوشهٔ حاوی `run_all.m` را به عنوان Current Folder انتخاب و اجرا کنید.
 
 ```matlab
-prepare_data('C:\path\to\STEW Dataset.zip')
-step1_env_test
-run_selftest
-smoke_test_v7
 run_all
 ```
 
-برای اجرای مراحل 13 تا 16، نصب SIFT 1.6 نیز لازم است.
+**پیش‌نیازها** — MATLAB R2021a به بالا (نسخهٔ آزموده‌شده R2024b)، Signal Processing Toolbox، Statistics and Machine Learning Toolbox و Wavelet Toolbox. برای نصب خودکار EEGLAB در اولین اجرا، Git باید از داخل MATLAB در دسترس باشد و به اینترنت دسترسی داشته باشید. نیازی به افزودن دستی زیرپوشه‌ها به Path نیست.
 
-## مستندات
+اگر ۹۶ فایل متنی را مستقیم در `data/STEW/` گذاشته باشید، برنامه همان‌ها را می‌خواند. در حضور حتی بخشی از فایل‌های خام، ZIP خودکار جایگزین آن‌ها نمی‌شود. برای جایگزینی از ZIP، ابتدا `prepare_data` و سپس `run_all` را اجرا کنید.
 
-- [وضعیت و اولویت‌های پروژه](docs/PROJECT_STATUS.md)
-- [راهنمای اجرا](docs/RUN_GUIDE.md)
-- [تحلیل مقاله‌ی مرجع](docs/REFERENCE_PAPER.md)
-- [ممیزی نتایج خط پایه](docs/BASELINE_AUDIT.md)
-- [ممیزی فنی و تست‌های خودکار](docs/IMPLEMENTATION_AUDIT.md)
-- [بازسازی پروتکل ارزیابی مقاله](docs/PAPER_PROTOCOL_REPRODUCTION.md)
-- [یادداشت فنی SIFT/MVAR/dDTF](docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md)
-- [نقشه‌ی راه آزمایش‌ها](docs/EXPERIMENT_ROADMAP.md)
-- [مرور ادبیات](docs/LITERATURE_REVIEW.md)
-- [تاریخچه‌ی تغییرات](CHANGELOG.md)
+## خروجی اجرای پایه
 
-## ساختار مخزن
+مراحل ۱ تا ۹ شامل بررسی محیط و داده، پیش‌پردازش، استخراج ویژگی، طبقه‌بندی، گزارش و کنترل‌هاست. بررسی داده پیش از آزمون محیط انجام می‌شود. SIFT برای این اجرا لازم نیست.
 
-- ریشه: مراحل MATLAB و runnerهای اصلی
-- `utils/`: توابع مشترک و مورد استفاده‌ی pipeline
-- `tools/`: ممیزی خودکار مخزن
-- `docs/`: مستندات علمی، فنی و اجرایی
-- `results/baseline/`: نتایج آرشیوی خط پایه
-- `data/STEW/`: محل محلی دیتاست خام؛ داده در Git نگهداری نمی‌شود
-- `eeglab/`: محل نصب محلی EEGLAB؛ خود نرم‌افزار در Git نگهداری نمی‌شود
+| مسیر | کاربرد |
+|---|---|
+| `results/summary_asr0_eye050.txt` | خلاصهٔ مرحلهٔ ۶ |
+| `results/results_all_asr0_eye050.csv` | معیارهای مدل‌ها و تعداد تکرار معتبر (NValid) |
+| `results/control_ica1hz_asr0_eye050.csv` | مقایسهٔ A، B و C در مرحلهٔ ۹ |
+| `results/figures/` و `results/logs/` | نمودارها و گزارش اجرا |
+| `results/baseline/` | آرشیو اجرای قبلی |
 
-## کنترل کیفیت
+پایان مرحلهٔ ۹ را با پیام `[run_all] finished` بررسی کنید. اگر `partial configs` بیشتر از صفر بود، ردیف‌های دارای `NValid < 5` و هشدارهای مرحلهٔ ۵ را بررسی کنید. اجرای مجدد خروجی‌های هم‌نام را جایگزین می‌کند و از کش معتبر مرحلهٔ ۳ استفاده می‌کند.
 
-- [Static audit](https://github.com/MehdiGhouryani/EEG_MWL/actions/workflows/static-audit.yml): قراردادهای مخزن.
-- [MATLAB runtime](https://github.com/MehdiGhouryani/EEG_MWL/actions/workflows/matlab-runtime.yml): اجرای واقعی تست‌های پایه در MATLAB R2024b روی تغییرات کد؛ اجرای دستی با `integration=true` برای EEGLAB و داده مصنوعی. خروجی‌ها در Artifacts قرار می‌گیرند.
-- داده واقعی STEW و اجرای SIFT هنوز جداگانه نیازمند آماده‌سازی و اعتبارسنجی هستند.
+## راهنما و پژوهش
+
+- [راهنمای اجرا و رفع خطا](docs/RUN_GUIDE.md) · [وضعیت پروژه](docs/PROJECT_STATUS.md) · [تغییرات](CHANGELOG.md)
+- [تحلیل مقاله](docs/REFERENCE_PAPER.md) · [مرور ادبیات](docs/LITERATURE_REVIEW.md) · [نقشهٔ آزمایش‌ها](docs/EXPERIMENT_ROADMAP.md)
+- [نتایج آرشیوی](docs/BASELINE_AUDIT.md) · [ممیزی فنی](docs/IMPLEMENTATION_AUDIT.md)
+- [پروتکل مقاله](docs/PAPER_PROTOCOL_REPRODUCTION.md) · [آزمایش‌های جداگانهٔ SIFT و dDTF](docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md)
+
+[آزمون‌های GitHub Actions](https://github.com/MehdiGhouryani/EEG_MWL/actions) از دادهٔ مصنوعی استفاده می‌کنند. مراحل ۱۰ تا ۱۶ جداگانه‌اند و اعتبارسنجی مسیر SIFT روی دادهٔ واقعی باقی است.

@@ -66,7 +66,7 @@ if nProblem > 0
         mwl_log('ERROR', 'files found elsewhere: %s. Move them to %s or run prepare_data.', ...
             alt(1).folder, cfg.dataDir);
     else
-        mwl_log('ERROR', 'no data found. Download the zip, then run prepare_data(zipPath).');
+        mwl_log('ERROR', 'Check metadata_STEW.csv. To restore from ZIP run prepare_data(zipPath).');
     end
     error('step2:badFiles', '%d file(s) are missing or invalid. See the log.', nProblem);
 end

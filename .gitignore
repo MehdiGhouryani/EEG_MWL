@@ -2,6 +2,8 @@
 /data/STEW/*
 !/data/STEW/README.md
 /data/SYNTH/
+/data/*.zip
+/STEW*.zip
 /eeglab/*
 !/eeglab/README.md
 /results/*

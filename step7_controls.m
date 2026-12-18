@@ -28,8 +28,9 @@ end
 noEye = S.EyeICs == 0;
 if sum(noEye) == 0
     mwl_log('INFO', 'control1 skipped: every recording has at least one Eye IC');
-elseif max(relDiff(noEye)) > 1e-6
+elseif any(~isfinite(relDiff(noEye)) | relDiff(noEye) > 1e-6)
     mwl_log('ERROR', 'control1 FAILED: version B changed data where no Eye IC was removed');
+    error('step7:control','Unexpected A/B difference. Check the preprocessing cache.');
 else
     mwl_log('INFO', 'control1 PASSED: version B equals version A where no Eye IC was removed (%d recordings)', ...
         sum(noEye));

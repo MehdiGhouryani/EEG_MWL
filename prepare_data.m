@@ -6,8 +6,15 @@ if ~strcmp(cfg.dataset,'STEW')
     error('prepare_data:dataset','prepare_data requires STEW mode.');
 end
 mwl_log('INIT', 'prep');
-if nargin < 1 || ~isfile(zipPath)
-    error('prepare_data:zip', 'Give the full path of the downloaded zip file.');
+if nargin == 0
+    archives = dir(fullfile(cfg.dataDir,'*.zip'));
+    archives = archives(~[archives.isdir]);
+    if numel(archives) ~= 1
+        error('prepare_data:zip','Place one STEW ZIP in %s or call prepare_data(zipPath).',cfg.dataDir);
+    end
+    zipPath = fullfile(archives.folder,archives.name);
+elseif ~isfile(zipPath)
+    error('prepare_data:zip','ZIP not found: %s',zipPath);
 end
 
 tmp = tempname;
@@ -26,24 +33,32 @@ if isempty(hit)
     error('prepare_data:empty', 'No subXX_lo/hi.txt files found inside %s.', zipPath);
 end
 
-if ~isfolder(cfg.dataDir)
-    mkdir(cfg.dataDir);
+% Reject incomplete or ambiguous archives before copying.
+names = strings(cfg.nSubjects,numel(cfg.conds));
+for s = 1:cfg.nSubjects
+    for c = 1:numel(cfg.conds)
+        names(s,c) = sprintf('sub%02d_%s.txt',s,cfg.conds{c});
+    end
 end
-for k = 1:numel(hit)
-    copyfile(fullfile(hit(k).folder, hit(k).name), cfg.dataDir);
+files = strings(size(names));
+for k = 1:numel(names)
+    match = hit(strcmp({hit.name},names(k)));
+    if numel(match) ~= 1
+        error('prepare_data:inventory','Expected one %s, found %d. No files copied.',names(k),numel(match));
+    end
+    files(k) = fullfile(match.folder,match.name);
+    X = readmatrix(files(k));
+    if ~isequal(size(X),[cfg.nSamples cfg.nChannels]) || any(~isfinite(X(:)))
+        error('prepare_data:invalid','Invalid %s. No files copied.',names(k));
+    end
 end
-rat = dir(fullfile(tmp, '**', 'ratings.txt'));
-if ~isempty(rat)
-    copyfile(fullfile(rat(1).folder, rat(1).name), cfg.dataDir);
+if ~isfolder(cfg.dataDir), mkdir(cfg.dataDir); end
+for k = 1:numel(names)
+    copyfile(files(k),fullfile(cfg.dataDir,names(k)));
 end
-clear cleanup
-
-nNow = numel(dir(fullfile(cfg.dataDir, 'sub*_*.txt')));
-nExp = cfg.nSubjects * numel(cfg.conds);
-mwl_log('INFO', 'copied=%d files, now in %s: %d (expected %d)', ...
-    numel(hit), cfg.dataDir, nNow, nExp);
-if nNow ~= nExp
-    mwl_log('WARN', 'file count differs from expected; run step2_load_STEW to see details');
+rat = dir(fullfile(tmp,'**','ratings.txt'));
+if isscalar(rat)
+    copyfile(fullfile(rat.folder,rat.name),cfg.dataDir);
 end
-mwl_log('INFO', 'PREPARE DATA DONE');
+mwl_log('INFO','prepared=%d folder=%s',numel(names),cfg.dataDir);
 end

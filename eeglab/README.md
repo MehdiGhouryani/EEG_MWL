@@ -1,10 +1,7 @@
-# EEGLAB installation
+# EEGLAB
 
-Install EEGLAB locally in this directory, or add your EEGLAB installation to the MATLAB path. The repository does not vendor EEGLAB or its plugins.
+When EEGLAB is absent, `run_all` uses Git to install EEGLAB and its recursive submodules in `local/` on first use. The pinned revision matches the default CI dependency.
 
-Required for the v7 pipeline:
-- EEGLAB
-- ICLabel
-- DIPFIT (for `standard-10-5-cap385.elp` channel locations)
+For offline use, copy a complete installation under this folder before running MATLAB. Include ICLabel with its dependencies, DIPFIT, FIRfilt and sample_data. An installation already on the MATLAB path takes precedence. Avoid adding all subfolders with genpath.
 
-For dDTF reproduction, also install SIFT 1.6 and its required dependencies. See `docs/SIFT_DDTF_IMPLEMENTATION_NOTES.md`.
+SIFT 1.6 is only needed for the separate connectivity workflow. See [run guide](../docs/RUN_GUIDE.md).
