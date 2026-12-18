@@ -1,7 +1,0 @@
-track,feature_set,model,band,accuracy_percent,precision_percent,recall_percent,f1_percent,source_or_status
-NCIM_2025,Connectivity+Statistical,DT,theta,93,100,86,92,reported_in_paper_Table_III
-NCIM_2025,Statistical+PSD,NN,gamma,93,88,100,93,reported_in_paper_Table_V
-v7_subjectwise_A,Statistical+PSD_approx_current_gamma_set,NN,gamma,69.7917,70.6157,67.9167,69.1776,archived_results_all_asr0_eye050
-v7_subjectwise_B,Statistical+PSD_approx_current_gamma_set,NN,gamma,70.0000,70.6743,68.3333,69.3175,archived_results_all_asr0_eye050
-v7_subjectwise_A,all_current_features,SVM,all,76.8750,75.1209,80.4167,77.6710,archived_results_all_asr0_eye050
-v7_subjectwise_B,all_current_features,LDA,all,75.0000,75.0391,75.0000,74.9904,archived_results_all_asr0_eye050

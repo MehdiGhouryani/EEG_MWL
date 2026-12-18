@@ -1,5 +1,0 @@
-version,feature_set,model,accuracy_percent,precision_percent,recall_percent,f1_percent
-A,all,SVM,76.875,75.120903,80.416667,77.670983
-B,all,LDA,75.000,75.039124,75.000000,74.990426
-A,all_configs_mean,NA,67.35,NA,NA,NA
-B,all_configs_mean,NA,64.82,NA,NA,NA
