@@ -44,6 +44,10 @@ run_all
 
 پایان مرحلهٔ ۹ را با پیام `[run_all] finished` بررسی کنید. اگر `partial configs` بیشتر از صفر بود، ردیف‌های دارای `NValid < 5` و هشدارهای مرحلهٔ ۵ را بررسی کنید. اجرای مجدد خروجی‌های هم‌نام را جایگزین می‌کند و از کش معتبر مرحلهٔ ۳ استفاده می‌کند.
 
+## آزمایش بهینه‌سازی با ویژگی‌های موجود
+
+پس از مرحلهٔ ۴، در ریشهٔ پروژه `run_optimize` را اجرا کنید. برنامه فایل `results/features_asr0_eye050.mat` را می‌خواند و به اجرای مجدد ICA یا نصب SIFT نیاز ندارد. خروجی در `results/optimization_asr0_eye050/summary.csv` است. برای مقایسه با شبکهٔ عصبی پایه، ردیف **nested / selected** و تغییر دقت `DeltaPP` را بخوانید. [روش و تفسیر نتایج](docs/PAPER_PROTOCOL_REPRODUCTION.md#optimization)
+
 ## راهنما و پژوهش
 
 - [راهنمای اجرا و رفع خطا](docs/RUN_GUIDE.md) · [وضعیت پروژه](docs/PROJECT_STATUS.md) · [تغییرات](CHANGELOG.md)
